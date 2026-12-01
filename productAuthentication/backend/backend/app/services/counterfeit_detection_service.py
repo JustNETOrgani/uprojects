@@ -153,35 +153,45 @@ class CounterfeitDetectionService:
         reasons = []
         is_valid = True
         
-        if not product.ipfs_hash:
+        if not product.ipfs_hash and not product.ipns_name:
             reasons.append("No IPFS data available - limited verification")
             return {'is_valid': True, 'reasons': reasons}  # Not invalid, just limited
         
         try:
-            # Retrieve data from IPFS
-            from app.services.ipfs_service import IPFSService
-            ipfs_service = IPFSService()
-            ipfs_result = await ipfs_service.retrieve_product_data(product.ipfs_hash)
+            from app.services.product_storage_service import retrieve_product_snapshot
+            ipfs_result = await retrieve_product_snapshot(product)
             
             if not ipfs_result['success']:
-                is_valid = False
-                reasons.append(f"IPFS data retrieval failed: {ipfs_result.get('error')}")
+                reasons.append(
+                    "IPFS data is currently unavailable; authenticity was assessed "
+                    f"using other checks ({ipfs_result.get('error', 'no details')})"
+                )
             else:
                 ipfs_data = ipfs_result['product_data']
-                
-                # Validate data consistency
-                if ipfs_data.get('product_name') != product.product_name:
+                expected_values = {
+                    "id": product.id,
+                    "product_name": product.product_name,
+                    "batch_number": product.batch_number,
+                    "qr_code_hash": product.qr_code_hash,
+                }
+                mismatches = [
+                    field
+                    for field, expected in expected_values.items()
+                    if field in ipfs_data and ipfs_data[field] != expected
+                ]
+                if mismatches:
                     is_valid = False
-                    reasons.append("IPFS data product name mismatch")
-                elif ipfs_data.get('batch_number') != product.batch_number:
-                    is_valid = False
-                    reasons.append("IPFS data batch number mismatch")
+                    reasons.append(
+                        "IPFS product data mismatch for: " + ", ".join(mismatches)
+                    )
                 else:
                     reasons.append("IPFS data integrity verified")
                     
         except Exception as e:
-            is_valid = False
-            reasons.append(f"IPFS validation error: {str(e)}")
+            reasons.append(
+                "IPFS data is currently unavailable; authenticity was assessed "
+                f"using other checks ({e})"
+            )
         
         return {'is_valid': is_valid, 'reasons': reasons}
     

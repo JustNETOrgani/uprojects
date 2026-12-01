@@ -2,6 +2,7 @@ import qrcode
 import hashlib
 import os
 import uuid
+from pathlib import Path
 from typing import Optional, Tuple
 from PIL import Image
 from app.core.config import settings
@@ -71,11 +72,16 @@ class QRService:
                 hash_func.update(chunk)
         return hash_func.hexdigest()
 
-    async def create_product_qr_code(self, product_data: dict) -> tuple[str, str, str]:
-        """Create QR code for a product and return file path, hash, and QR data."""
+    async def create_product_qr_code(
+        self, product_data: dict, qr_code_hash: Optional[str] = None
+    ) -> Tuple[str, str, str, str]:
+        """Create and upload a product QR image, preserving a supplied hash."""
         try:
-            # Generating QR code hash
-            qr_hash = self.generate_qr_code_hash(product_data)
+            qr_hash = (
+                qr_code_hash
+                or product_data.get("qr_code_hash")
+                or self.generate_qr_code_hash(product_data)
+            )
 
             # Create QR code data
             qr_data = {
@@ -105,6 +111,41 @@ class QRService:
         except Exception as e:
             print(f"Error creating product QR code: {e}")
             raise
+
+    def create_registration_qr_code(
+        self,
+        qr_id_code: str,
+        qr_secret_code: str,
+        blockchain_product_id: int,
+    ) -> tuple[str, str, str]:
+        """Store the visible identifier-code QR image and return the one-time
+        secret-code QR image (PNG data URL) without storing the secret."""
+        import base64
+        import io
+
+        def render(payload: str):
+            qr = qrcode.QRCode(
+                version=None,
+                error_correction=qrcode.constants.ERROR_CORRECT_M,
+                box_size=10,
+                border=4,
+            )
+            qr.add_data(payload)
+            qr.make(fit=True)
+            return qr.make_image(fill_color="black", back_color="white")
+
+        payload_hash = hashlib.sha256(
+            f"{qr_id_code}\n{qr_secret_code}".encode("utf-8")
+        ).hexdigest()
+        filename = f"registration_{blockchain_product_id}_{payload_hash[:12]}.png"
+        image_path = Path(self.storage_path) / filename
+        render(qr_id_code).save(image_path, format="PNG")
+        buffer = io.BytesIO()
+        render(qr_secret_code).save(buffer, format="PNG")
+        secret_image = "data:image/png;base64," + base64.b64encode(
+            buffer.getvalue()
+        ).decode("ascii")
+        return str(image_path), payload_hash, secret_image
 
     def read_qr_code(self, image_path: str) -> Optional[str]:
         """Read QR code from image file."""

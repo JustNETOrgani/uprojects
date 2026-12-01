@@ -23,6 +23,7 @@ class UserUpdate(BaseModel):
 
 
 class User(UserBase):
+    email: str
     id: int
     is_active: bool
     is_verified: bool

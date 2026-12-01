@@ -52,7 +52,7 @@ export function RegisterForm() {
       const account = await metaMaskService.connectWallet()
       setFormData((prev) => ({ ...prev, wallet_address: account.address }))
     } catch (err) {
-      setError("Failed to connect MetaMask. Please make sure it's installed and unlocked.")
+      setError(err instanceof Error ? err.message : "MetaMask connection failed.")
     } finally {
       setIsConnectingWallet(false)
     }
@@ -132,7 +132,6 @@ export function RegisterForm() {
                   <SelectValue placeholder="Select your role" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="manufacturer">Manufacturer</SelectItem>
                   <SelectItem value="retailer">Retailer</SelectItem>
                   <SelectItem value="distributor">Distributor</SelectItem>
                   <SelectItem value="consumer">Consumer</SelectItem>
@@ -177,6 +176,10 @@ export function RegisterForm() {
           </form>
 
           <div className="text-center text-sm text-muted-foreground">
+            Manufacturers and certifiers must{" "}
+            <Link href="/login" className="text-accent hover:text-accent/80 font-medium">
+              sign in with their registered wallet
+            </Link>.{" "}
             Already have an account?{" "}
             <Link href="/login" className="text-accent hover:text-accent/80 font-medium">
               Sign in

@@ -1,0 +1,14 @@
+{
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.22000-SP0",
+  "chain": "isolated Hardhat",
+  "verification_storage": "in-process fakes",
+  "classification": "Authentic accepted; all other conclusive verdicts rejected"
+}

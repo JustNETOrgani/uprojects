@@ -11,9 +11,18 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuth } from "@/contexts/auth-context"
-import { metaMaskService } from "@/lib/metamask"
 
-export function LoginForm() {
+interface LoginFormProps {
+  redirectTo?: string
+  requiredRole?: "admin" | "manufacturer"
+  walletOnly?: boolean
+}
+
+export function LoginForm({
+  redirectTo = "/profile",
+  requiredRole,
+  walletOnly = false,
+}: LoginFormProps) {
   const [formData, setFormData] = useState({
     username: "",
     password: "",
@@ -22,7 +31,7 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [isConnectingWallet, setIsConnectingWallet] = useState(false)
 
-  const { login } = useAuth()
+  const { login, loginWithWallet, logout } = useAuth()
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,24 +41,38 @@ export function LoginForm() {
 
     try {
       await login(formData)
-      router.push("/profile")
+      router.push(redirectTo)
     } catch (err) {
-      setError("Invalid credentials. Please try again.")
+      setError(err instanceof Error ? err.message : "Sign-in failed. Please try again.")
     } finally {
       setIsLoading(false)
     }
   }
 
-  const handleMetaMaskConnect = async () => {
+  const handleWalletSignIn = async () => {
     setIsConnectingWallet(true)
     setError("")
 
     try {
-      const account = await metaMaskService.connectWallet()
-      // Auto-fill username with wallet address for demo purposes
-      setFormData((prev) => ({ ...prev, username: account.address }))
+      const user = await loginWithWallet()
+      const role = user.role.toLowerCase()
+      if (requiredRole && role !== requiredRole && !(requiredRole === "admin" && role === "certifier")) {
+        logout()
+        throw new Error(
+          requiredRole === "admin"
+            ? "This wallet is not an authorized certifier."
+            : "This wallet is not an active registered manufacturer.",
+        )
+      }
+      router.push(
+        redirectTo === "/profile"
+          ? ["admin", "certifier"].includes(role)
+            ? "/admin"
+            : "/products"
+          : redirectTo,
+      )
     } catch (err) {
-      setError("Failed to connect MetaMask. Please make sure it's installed and unlocked.")
+      setError(err instanceof Error ? err.message : "MetaMask connection failed.")
     } finally {
       setIsConnectingWallet(false)
     }
@@ -61,7 +84,9 @@ export function LoginForm() {
         <CardHeader className="space-y-2 text-center">
           <CardTitle className="text-2xl font-sans font-semibold text-foreground">Login to Your Account</CardTitle>
           <CardDescription className="text-muted-foreground font-serif">
-            Enter your credentials to access your dashboard
+            {walletOnly
+              ? "Sign a one-time message with the deployer/certifier wallet."
+              : "Sign in with your account or a registered blockchain wallet."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -71,7 +96,7 @@ export function LoginForm() {
             </Alert>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {!walletOnly && <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="username" className="text-sm font-medium text-foreground">
                 Email or Username
@@ -109,33 +134,33 @@ export function LoginForm() {
             >
               {isLoading ? "Signing in..." : "Sign In"}
             </Button>
-          </form>
+          </form>}
 
-          <div className="relative">
+          {!walletOnly && <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
             </div>
-          </div>
+          </div>}
 
           <Button
             type="button"
             variant="outline"
             className="w-full bg-accent text-accent-foreground hover:bg-accent/90 border-accent font-medium"
-            onClick={handleMetaMaskConnect}
+            onClick={handleWalletSignIn}
             disabled={isConnectingWallet}
           >
-            {isConnectingWallet ? "Connecting..." : "Connect MetaMask"}
+            {isConnectingWallet ? "Verifying wallet..." : "Sign in with MetaMask"}
           </Button>
 
-          <div className="text-center text-sm text-muted-foreground">
+          {!walletOnly && <div className="text-center text-sm text-muted-foreground">
             Don't have an account?{" "}
             <Link href="/register" className="text-accent hover:text-accent/80 font-medium">
               Sign up
             </Link>
-          </div>
+          </div>}
         </CardContent>
       </Card>
     </div>

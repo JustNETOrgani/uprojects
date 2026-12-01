@@ -1,0 +1,58 @@
+scenario,parameter,metric,n,mean,ci95_low,ci95_high,ci_method,notes
+clone,"k=2, distinct geohashes",clone_detection_rate,200,0.69,0.622826945087378,0.75001157266366,Wilson,All clone scans; first scan is undetectable by design.
+clone,"k=2, distinct geohashes",clone_detection_rate_after_first,138,1.0,0.9729162671599869,1.0,Wilson,Detection among clone scans after the first full scan.
+clone,"k=2, distinct geohashes",clone_first_scan_undetected_rate,100,0.62,0.5220957382071033,0.7090255079986562,Wilson,Share of runs whose first full scan was a counterfeit clone.
+clone,"k=2, distinct geohashes",clone_counterfeit_rate_after_first,138,0.4855072463768116,0.40364772101389473,0.5681518074742216,Wilson,A Counterfeit verdict; Suspicious is not counted here.
+clone,"k=2, distinct geohashes",misclassified_fraction_all_scans,300,0.41333333333333333,0.35904776475728883,0.469810429775652,Wilson,Includes counterfeit clones and the genuine item.
+clone,"k=2, distinct geohashes",time_to_first_clone_detection,100,2.29,2.1995200725201016,2.3804799274798984,t interval,"Scan index, conditional on detecting a clone."
+clone,"k=5, distinct geohashes",clone_detection_rate,500,0.824,0.788185127237469,0.8548741199545055,Wilson,All clone scans; first scan is undetectable by design.
+clone,"k=5, distinct geohashes",clone_detection_rate_after_first,412,1.0,0.9907618670185955,0.9999999999999999,Wilson,Detection among clone scans after the first full scan.
+clone,"k=5, distinct geohashes",clone_first_scan_undetected_rate,100,0.88,0.8018773199709163,0.9300066263473222,Wilson,Share of runs whose first full scan was a counterfeit clone.
+clone,"k=5, distinct geohashes",clone_counterfeit_rate_after_first,412,0.808252427184466,0.7674595372846195,0.843349963255971,Wilson,A Counterfeit verdict; Suspicious is not counted here.
+clone,"k=5, distinct geohashes",misclassified_fraction_all_scans,600,0.29333333333333333,0.2583096300477507,0.3309866357279097,Wilson,Includes counterfeit clones and the genuine item.
+clone,"k=5, distinct geohashes",time_to_first_clone_detection,100,2.21,2.128782940141118,2.291217059858882,t interval,"Scan index, conditional on detecting a clone."
+clone,"k=10, distinct geohashes",clone_detection_rate,1000,0.904,0.884164485462243,0.9207433804799536,Wilson,All clone scans; first scan is undetectable by design.
+clone,"k=10, distinct geohashes",clone_detection_rate_after_first,904,1.0,0.9957684248000972,0.9999999999999999,Wilson,Detection among clone scans after the first full scan.
+clone,"k=10, distinct geohashes",clone_first_scan_undetected_rate,100,0.96,0.9016278276739262,0.984336949448152,Wilson,Share of runs whose first full scan was a counterfeit clone.
+clone,"k=10, distinct geohashes",clone_counterfeit_rate_after_first,904,0.9048672566371682,0.8839915739927288,0.9223164867967305,Wilson,A Counterfeit verdict; Suspicious is not counted here.
+clone,"k=10, distinct geohashes",misclassified_fraction_all_scans,1100,0.17454545454545456,0.1532569275672654,0.19809928151200829,Wilson,Includes counterfeit clones and the genuine item.
+clone,"k=10, distinct geohashes",time_to_first_clone_detection,100,2.14,2.0708109585368764,2.209189041463124,t interval,"Scan index, conditional on detecting a clone."
+legitimate_rescans,"m=2, same geohash",strict_false_positive_rate,200,0.5,0.43135962209034523,0.5686403779096547,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+legitimate_rescans,"m=2, same geohash",activation_warning_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+legitimate_rescans,"m=2, same geohash",unexpected_false_positive_rate,200,0.0,0.0,0.018846005918320894,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+legitimate_rescans,"m=5, same geohash",strict_false_positive_rate,500,0.8,0.7627101702740526,0.8327150586074055,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+legitimate_rescans,"m=5, same geohash",activation_warning_rate,400,1.0,0.9904873594003194,1.0,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+legitimate_rescans,"m=5, same geohash",unexpected_false_positive_rate,500,0.0,0.0,0.007624618530903363,Wilson,Strict FPR counts every non-Authentic verdict; unexpected FPR excludes Suspicious with ALREADY_ACTIVATED.
+concurrent_scans,"k=10, concurrent full-mode scans",exactly_one_authentic_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+concurrent_scans,"k=10, concurrent full-mode scans",remaining_scans_activation_flagged_rate,900,1.0,0.9957496977346473,0.9999999999999999,Wilson,
+concurrent_scans,"k=50, concurrent full-mode scans",exactly_one_authentic_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+concurrent_scans,"k=50, concurrent full-mode scans",remaining_scans_activation_flagged_rate,4900,1.0,0.9992166141744873,1.0,Wilson,
+label_swap,QR A attached to product B record,expected_label_swap_rejection_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Expected SECRET_MISMATCH or METADATA_MISMATCH.
+spoofed_location,"k=2, all scans report u4pru",clone_detection_rate,200,0.69,0.622826945087378,0.75001157266366,Wilson,Suspicious or Counterfeit; first clone scans are included.
+spoofed_location,"k=2, all scans report u4pru",clone_detection_rate_after_first,138,1.0,0.9729162671599869,1.0,Wilson,Detection among clone scans after the first full scan.
+spoofed_location,"k=2, all scans report u4pru",clone_first_scan_undetected_rate,100,0.62,0.5220957382071033,0.7090255079986562,Wilson,Share of runs whose first full scan was a counterfeit clone.
+spoofed_location,"k=2, all scans report u4pru",clone_counterfeit_rate_after_first,138,0.0,0.0,0.027083732840013083,Wilson,Counterfeit only; later Suspicious activation warnings are excluded.
+spoofed_location,"k=2, all scans report u4pru",misclassified_fraction_all_scans,300,0.41333333333333333,0.35904776475728883,0.469810429775652,Wilson,Includes counterfeit clones and the genuine item.
+spoofed_location,"k=2, all scans report u4pru",time_to_first_clone_detection,100,2.29,2.1995200725201016,2.3804799274798984,t interval,"Scan index, conditional on detecting a clone."
+spoofed_location,"k=5, all scans report u4pru",clone_detection_rate,500,0.824,0.788185127237469,0.8548741199545055,Wilson,Suspicious or Counterfeit; first clone scans are included.
+spoofed_location,"k=5, all scans report u4pru",clone_detection_rate_after_first,412,1.0,0.9907618670185955,0.9999999999999999,Wilson,Detection among clone scans after the first full scan.
+spoofed_location,"k=5, all scans report u4pru",clone_first_scan_undetected_rate,100,0.88,0.8018773199709163,0.9300066263473222,Wilson,Share of runs whose first full scan was a counterfeit clone.
+spoofed_location,"k=5, all scans report u4pru",clone_counterfeit_rate_after_first,412,0.0,0.0,0.009238132981404456,Wilson,Counterfeit only; later Suspicious activation warnings are excluded.
+spoofed_location,"k=5, all scans report u4pru",misclassified_fraction_all_scans,600,0.29333333333333333,0.2583096300477507,0.3309866357279097,Wilson,Includes counterfeit clones and the genuine item.
+spoofed_location,"k=5, all scans report u4pru",time_to_first_clone_detection,100,2.21,2.128782940141118,2.291217059858882,t interval,"Scan index, conditional on detecting a clone."
+spoofed_location,"k=10, all scans report u4pru",clone_detection_rate,1000,0.904,0.884164485462243,0.9207433804799536,Wilson,Suspicious or Counterfeit; first clone scans are included.
+spoofed_location,"k=10, all scans report u4pru",clone_detection_rate_after_first,904,1.0,0.9957684248000972,0.9999999999999999,Wilson,Detection among clone scans after the first full scan.
+spoofed_location,"k=10, all scans report u4pru",clone_first_scan_undetected_rate,100,0.96,0.9016278276739262,0.984336949448152,Wilson,Share of runs whose first full scan was a counterfeit clone.
+spoofed_location,"k=10, all scans report u4pru",clone_counterfeit_rate_after_first,904,0.0,0.0,0.004231575199902714,Wilson,Counterfeit only; later Suspicious activation warnings are excluded.
+spoofed_location,"k=10, all scans report u4pru",misclassified_fraction_all_scans,1100,0.17454545454545456,0.1532569275672654,0.19809928151200829,Wilson,Includes counterfeit clones and the genuine item.
+spoofed_location,"k=10, all scans report u4pru",time_to_first_clone_detection,100,2.14,2.0708109585368764,2.209189041463124,t interval,"Scan index, conditional on detecting a clone."
+registration_replay,replay,reverted_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Every invalid registration transaction must revert on Hardhat.
+registration_replay,expired,reverted_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Every invalid registration transaction must revert on Hardhat.
+registration_replay,wrong_chain,reverted_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Every invalid registration transaction must revert on Hardhat.
+registration_replay,wrong_contract,reverted_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,Every invalid registration transaction must revert on Hardhat.
+qr_only_limitation,clone scanned before genuine,clone_first_acceptance_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,The first scan cannot distinguish the copied label from the genuine item.
+qr_only_limitation,clone scanned before genuine,genuine_later_flagged_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+qr_only_limitation,clone scanned before genuine,genuine_later_activation_reason_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+retailer_record_only,20 units per repetition,record_only_valid_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+retailer_record_only,20 units per repetition,record_only_no_log_write_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,
+retailer_record_only,20 units per repetition,first_full_authentic_rate,100,1.0,0.9630051925239981,0.9999999999999999,Wilson,

@@ -1,5 +1,5 @@
 from .user import User, UserCreate, UserUpdate, UserInDB
-from .product import Product, ProductCreate, ProductUpdate, ProductInDB
+from .product import Product, ProductUpdate, ProductInDB
 from .verification import Verification, VerificationCreate, VerificationUpdate
 from .token import Token, TokenData
 
@@ -9,7 +9,6 @@ __all__ = [
     "UserUpdate",
     "UserInDB",
     "Product",
-    "ProductCreate",
     "ProductUpdate",
     "ProductInDB",
     "Verification",

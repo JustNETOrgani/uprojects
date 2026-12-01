@@ -3,7 +3,11 @@
 {
 	"name": "Node.js & TypeScript",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm"
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+	"mounts": [
+		"source=productauthentication-frontend-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+	],
+	"postCreateCommand": "sudo chown \"$(id -u):$(id -g)\" node_modules && npm exec --yes --package=pnpm@12.18.0 -- pnpm install --frozen-lockfile"
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	// "features": {},

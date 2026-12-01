@@ -4,7 +4,6 @@ import { useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -24,19 +23,20 @@ import {
   Copy,
   ExternalLink,
 } from "lucide-react"
-import { apiClient, type VerificationResult } from "@/lib/api"
-import SimpleVerificationResult from "./simple-verification-result"
+import { apiClient, type PipelineVerificationResult } from "@/lib/api"
+import { getDeviceCoordinates } from "@/lib/geolocation"
+import { persistScanReceipt } from "@/lib/receipts"
+import { parseLabelCodes } from "@/lib/qr-codes"
+import PipelineVerificationResultCard from "./pipeline-verification-result"
 
 
 
 export default function QRScanner() {
   const [activeTab, setActiveTab] = useState("scan")
   const [qrData, setQrData] = useState("")
-  const [location, setLocation] = useState("")
-  const [notes, setNotes] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [result, setResult] = useState<VerificationResult | null>(null)
+  const [result, setResult] = useState<PipelineVerificationResult | null>(null)
   const [copiedText, setCopiedText] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -61,15 +61,18 @@ export default function QRScanner() {
       setError("")
       setResult(null)
 
+      const location = await getDeviceCoordinates()
       const verificationData = {
-        qr_data: qrData,
-        location: location || "Unknown",
-        notes: notes || ""
+        ...parseLabelCodes(qrData),
+        verifier: "anonymous",
+        ...location,
       }
 
       const response = await apiClient.verifyProduct(verificationData)
+      if (response.receipt && !persistScanReceipt(response.receipt)) {
+        setError("The scan completed, but its signed receipt could not be saved on this device. Export it now.")
+      }
       setResult(response)
-      setError("") // Clear any previous errors
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed")
     } finally {
@@ -100,25 +103,8 @@ export default function QRScanner() {
 
   const resetForm = () => {
     setQrData("")
-    setLocation("")
-    setNotes("")
     setError("")
     setResult(null)
-  }
-
-  const getLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude
-          const lng = position.coords.longitude
-          setLocation(`${lat.toFixed(4)}, ${lng.toFixed(4)}`)
-        },
-        (error) => {
-          console.error("Error getting location:", error)
-        }
-      )
-    }
   }
 
   return (
@@ -132,10 +118,15 @@ export default function QRScanner() {
       </div>
 
       {result ? (
-        <SimpleVerificationResult 
-          result={result} 
-          onClose={() => setResult(null)} 
-        />
+        <>
+          {error && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <PipelineVerificationResultCard result={result} onClose={() => setResult(null)} />
+        </>
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="grid w-full grid-cols-3">
@@ -172,29 +163,6 @@ export default function QRScanner() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Location (Optional)</label>
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Enter verification location"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                      />
-                      <Button variant="outline" onClick={getLocation}>
-                        <MapPin className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Notes (Optional)</label>
-                    <Input
-                      placeholder="Add verification notes"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -230,30 +198,6 @@ export default function QRScanner() {
                         Clear
                       </Button>
                     </div>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Location (Optional)</label>
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Enter verification location"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                      />
-                      <Button variant="outline" onClick={getLocation}>
-                        <MapPin className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Notes (Optional)</label>
-                    <Input
-                      placeholder="Add verification notes"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
                   </div>
                 </div>
 
@@ -330,30 +274,6 @@ export default function QRScanner() {
                     </div>
                   </div>
                 )}
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Location (Optional)</label>
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Enter verification location"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                      />
-                      <Button variant="outline" onClick={getLocation}>
-                        <MapPin className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Notes (Optional)</label>
-                    <Input
-                      placeholder="Add verification notes"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
-                  </div>
-                </div>
 
                 {error && (
                   <Alert variant="destructive">

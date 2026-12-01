@@ -1,7 +1,7 @@
+import type { TypedDataPayload } from "@/lib/metamask"
+
 const API_BASE_URL = "http://localhost:8000/api/v1" //https://blockchain-anti-counterfeit.onrender.com/
 const AUTH_BASE_URL = `${API_BASE_URL}/auth`
-const PRODUCTS_BASE_URL = `${API_BASE_URL}/products`
-const VERIFICATIONS_BASE_URL = `${API_BASE_URL}/verifications`
 const BLOCKCHAIN_BASE_URL = `${API_BASE_URL}/blockchain`
 const ANALYTICS_BASE_URL = `${API_BASE_URL}/analytics`
 
@@ -23,7 +23,12 @@ export interface AuthResponse {
   token_type: string
 }
 
+export interface WalletChallenge {
+  message: string
+}
+
 export interface User {
+  id: number
   email: string
   full_name: string
   role: string
@@ -33,7 +38,6 @@ export interface User {
 export interface Product {
   id: number
   product_name: string
-  product_description?: string
   manufacturing_date: string
   batch_number: string
   category: string
@@ -43,29 +47,63 @@ export interface Product {
     qr_code_path: string
     qr_code_hash: string
   }
-  blockchain_id?: string
+  blockchain_id?: number | null
+  ipfs_hash?: string | null
+  ipfs_url?: string | null
+  ipns_name?: string | null
   manufacturer_id: number
   is_active: boolean
   created_at: string
   updated_at: string
 }
 
-export interface ProductCreate {
-  product_name: string
-  product_description?: string
-  manufacturing_date: string
-  batch_number: string
-  category: ProductCategory
-  qr_code_hash?: string
+export interface PrepareProductRegistrationRequest {
+  public: {
+    productName: string
+    category: string
+    batchNumber: string
+    manufacturingDate: string
+  }
+  confidential: {
+    productDescription?: string
+  }
+  batchSize: number
+}
+
+export interface PreparedProductRegistration {
+  prepId: string
+  typedData: TypedDataPayload
+  ipfsDigest: string
+  deadline: number
+}
+
+export interface RegisteredProduct extends Product {
+  qrIdCode: string
+  qrSecretCode: string
+  qrSecretImage: string
+  transaction: {
+    transactionHash: string
+    blockNumber: number
+    productId: number
+  }
 }
 
 export interface ProductUpdate {
   product_name?: string
-  product_description?: string
   manufacturing_date?: string
   batch_number?: string
   category?: ProductCategory
   is_active?: boolean
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message)
+    this.name = "ApiError"
+  }
 }
 
 export enum ProductCategory {
@@ -78,95 +116,42 @@ export enum ProductCategory {
 }
 
 export interface VerifyProductRequest {
-  qr_data: string
-  location?: string
-  notes?: string
+  qr_id: string
+  qr_secret?: string
+  verifier: string
+  mode?: "full" | "record-only"
+  lat?: number
+  lon?: number
 }
 
-export interface VerificationResult {
+export interface PipelineVerificationResult {
+  result: "Authentic" | "Suspicious" | "Counterfeit" | "Inconclusive" | "RecordValid"
+  score: number | null
+  retryAfterSeconds: number | null
+  reasons: string[]
+  signals: Record<string, number>
   product: {
-    id: number
-    product_name: string
-    product_description?: string
-    manufacturing_date: string
-    batch_number: string
-    category: string
-    manufacturer: {
-      full_name: string
-      email: string
-    }
-  }
-  verification: {
-    id: number
-    is_authentic: boolean
-    location: string
-    verification_date: string
-    notes?: string
-  }
-  blockchain_verified: boolean
-  blockchain_verification_id?: string
-  detection_reasons: string[]
-  confidence_score: number
-  risk_level: string
+    productName?: string
+    category?: string
+    batchNumber?: string
+    manufacturingDate?: string | number
+  } | null
+  receipt: {
+    pid: number
+    entryId: number
+    entryHash: string
+    headId: number
+    headHash: string
+    isFirst: boolean
+    ts: number
+    signature: string
+  } | null
 }
 
 export interface QRCodeResponse {
   qr_code_path: string
   qr_code_url: string
   qr_hash: string
-}
-
-export interface Verification {
-  id: number
-  product_id: number
-  verifier_id: number
-  location: string
-  notes?: string
-  is_authentic: boolean
-  verification_date: string
-  blockchain_verification_id?: string
-  // Additional fields from verification response
-  detection_reasons?: string[]
-  confidence_score?: number
-  risk_level?: string
-  blockchain_verified?: boolean
-}
-
-export interface VerificationCreate {
-  product_id: number
-  location: string
-  notes?: string
-}
-
-export interface CounterfeitAnalysis {
-  product_id: number
-  product_name: string
-  manufacturer_id: number
-  detection_result: {
-    is_authentic: boolean
-    detection_reasons: string[]
-    confidence_score: number
-  }
-  blockchain_analysis: {
-    blockchain_verification: boolean
-    verification_result: boolean
-    transaction_hash?: string
-    block_number?: number
-    error?: string
-  }
-  pattern_analysis: {
-    total_verifications: number
-    authentic_verifications: number
-    counterfeit_verifications: number
-    verification_frequency: string
-    suspicious_patterns: string[]
-  }
-  risk_assessment: {
-    risk_score: number
-    risk_level: string
-    recommendation: string
-  }
-  analysis_timestamp: string
 }
 
 export interface BlockchainStatus {
@@ -178,16 +163,15 @@ export interface BlockchainStatus {
 }
 
 export interface BlockchainProduct {
-  id: number
-  productName: string
-  productDescription: string
-  manufacturingDate: number
-  batchNumber: string
-  category: string
-  qrCodeHash: string
+  productId: number
   manufacturer: string
-  isActive: boolean
-  createdAt: number
+  ipfsDigest: string
+  metadataHash: string
+  batchNo: string
+  batchSize: string
+  registeredAt: number
+  blockNumber: number
+  state: number
 }
 
 export interface GrantRoleRequest {
@@ -195,9 +179,28 @@ export interface GrantRoleRequest {
   account: string
 }
 
-export interface BlockchainVerificationRequest {
-  location: string
-  notes?: string
+export interface ManufacturerTransaction {
+  from: string
+  to: string
+  data: string
+  chainId: number
+}
+
+export interface PublishedLogHead {
+  operator: string
+  indexCid: string | null
+  ipnsName: string | null
+  headId: number
+  headHash: string
+  headSig: string | null
+  ts: number
+  publishedAt: number | null
+  receiptDomain: {
+    name: string
+    version: string
+    chainId: number | null
+    verifyingContract: string | null
+  }
 }
 
 export interface AnalyticsData {
@@ -224,7 +227,27 @@ class ApiClient {
   
   private getAuthHeaders() {
     const token = localStorage.getItem("access_token")
-    return token ? { Authorization: `Bearer ${token}` } : {}
+    const headers: Record<string, string> = {}
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
+    return headers
+  }
+
+  private async createApiError(response: Response, fallback: string): Promise<ApiError> {
+    const error = (await response.json()) as {
+      detail?: string | { loc?: unknown[]; msg?: string }[]
+    }
+    const detail = Array.isArray(error.detail)
+      ? error.detail
+          .map((item) => {
+            const location = Array.isArray(item.loc) ? item.loc.slice(1).join(".") : ""
+            return location ? `${location}: ${item.msg ?? "Invalid value"}` : item.msg
+          })
+          .filter((message): message is string => Boolean(message))
+          .join("; ")
+      : error.detail
+    return new ApiError(detail || fallback, response.status)
   }
 
   async login(credentials: LoginRequest): Promise<AuthResponse> {
@@ -239,12 +262,34 @@ class ApiClient {
       }),
     })
 
-    console.log({ response })
-
     if (!response.ok) {
-      throw new Error("Login failed")
+      throw await this.createApiError(response, "Login failed")
     }
 
+    return response.json()
+  }
+
+  async getWalletSignInChallenge(address: string): Promise<WalletChallenge> {
+    const response = await fetch(`${AUTH_BASE_URL}/wallet/challenge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address }),
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not start wallet sign-in")
+    }
+    return response.json()
+  }
+
+  async loginWithWallet(address: string, signature: string): Promise<AuthResponse> {
+    const response = await fetch(`${AUTH_BASE_URL}/wallet/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address, signature }),
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Wallet sign-in failed")
+    }
     return response.json()
   }
 
@@ -289,24 +334,6 @@ class ApiClient {
 
     if (!response.ok) {
       throw new Error("Token refresh failed")
-    }
-
-    return response.json()
-  }
-
-  async createProduct(productData: ProductCreate): Promise<Product> {
-    const response = await fetch(`${API_BASE_URL}/products`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...this.getAuthHeaders(),
-      },
-      body: JSON.stringify(productData),
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to create product")
     }
 
     return response.json()
@@ -422,103 +449,108 @@ class ApiClient {
     return response.json()
   }
 
-  async verifyProduct(verificationData: VerifyProductRequest): Promise<VerificationResult> {
-    const response = await fetch(`${API_BASE_URL}/products/verify-product`, {
+  async prepareProductRegistration(
+    request: PrepareProductRegistrationRequest,
+  ): Promise<PreparedProductRegistration> {
+    const response = await fetch(`${API_BASE_URL}/register/prepare`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...this.getAuthHeaders(),
       },
-      body: JSON.stringify(verificationData),
+      body: JSON.stringify(request),
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not prepare product registration")
+    }
+    return response.json()
+  }
+
+  async refreshPreparedProductRegistration(
+    prepId: string,
+  ): Promise<PreparedProductRegistration> {
+    const response = await fetch(
+      `${API_BASE_URL}/register/prepare/${encodeURIComponent(prepId)}/typed-data`,
+      {
+        method: "POST",
+        headers: {
+          ...this.getAuthHeaders(),
+        },
+      },
+    )
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not refresh product registration data")
+    }
+    return response.json()
+  }
+
+  async submitProductRegistration(
+    prepId: string,
+    signature: string,
+    transactionHash: string,
+  ): Promise<RegisteredProduct> {
+    const response = await fetch(`${API_BASE_URL}/register/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...this.getAuthHeaders(),
+      },
+      body: JSON.stringify({ prepId, signature, transactionHash }),
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not submit product registration")
+    }
+    return response.json()
+  }
+
+  async prepareProductRegistrationTransaction(
+    prepId: string,
+    signature: string,
+  ): Promise<{ from: string; to: string; data: string; chainId: number }> {
+    const response = await fetch(`${API_BASE_URL}/register/transaction`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...this.getAuthHeaders(),
+      },
+      body: JSON.stringify({ prepId, signature }),
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not prepare registration transaction")
+    }
+    return response.json()
+  }
+
+  async getPublishedLogHead(): Promise<PublishedLogHead> {
+    const response = await fetch(`${API_BASE_URL}/log/head`, {
+      headers: { ...this.getAuthHeaders() },
+      cache: "no-store",
+    })
+    if (!response.ok) {
+      throw await this.createApiError(response, "Could not load the published scan-log head")
+    }
+    return response.json()
+  }
+
+  async verifyProduct(verificationData: VerifyProductRequest): Promise<PipelineVerificationResult> {
+    const response = await fetch(`${API_BASE_URL}/verify`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        qr_id: verificationData.qr_id,
+        qr_secret: verificationData.qr_secret,
+        verifier: verificationData.verifier,
+        mode: verificationData.mode ?? "full",
+        lat: verificationData.lat,
+        lon: verificationData.lon,
+      }),
     })
 
     if (!response.ok) {
       const error = await response.json()
       throw new Error(error.detail || "Failed to verify product")
-    }
-
-    return response.json()
-  }
-
-  async createVerification(verificationData: VerificationCreate): Promise<Verification> {
-    const response = await fetch(`${VERIFICATIONS_BASE_URL}/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...this.getAuthHeaders(),
-      },
-      body: JSON.stringify(verificationData),
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to create verification")
-    }
-
-    return response.json()
-  }
-
-  async analyzeCounterfeit(productId: number, qrCodeHash?: string, location?: string): Promise<CounterfeitAnalysis> {
-    const params = new URLSearchParams()
-    if (qrCodeHash) params.append("qr_code_hash", qrCodeHash)
-    if (location) params.append("location", location)
-
-    const url = `${VERIFICATIONS_BASE_URL}/analyze-counterfeit/${productId}${params.toString() ? "?" + params.toString() : ""}`
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        ...this.getAuthHeaders(),
-      },
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to analyze counterfeit")
-    }
-
-    return response.json()
-  }
-
-  async getVerifications(skip = 0, limit = 100): Promise<Verification[]> {
-    const response = await fetch(`${VERIFICATIONS_BASE_URL}/?skip=${skip}&limit=${limit}`, {
-      headers: {
-        ...this.getAuthHeaders(),
-      },
-    })
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch verifications")
-    }
-
-    return response.json()
-  }
-
-  async getVerification(verificationId: number): Promise<Verification> {
-    const response = await fetch(`${VERIFICATIONS_BASE_URL}/${verificationId}`, {
-      headers: {
-        ...this.getAuthHeaders(),
-      },
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to fetch verification")
-    }
-
-    return response.json()
-  }
-
-  async getProductVerifications(productId: number): Promise<Verification[]> {
-    const response = await fetch(`${VERIFICATIONS_BASE_URL}/product/${productId}`, {
-      headers: {
-        ...this.getAuthHeaders(),
-      },
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to fetch product verifications")
     }
 
     return response.json()
@@ -567,62 +599,22 @@ class ApiClient {
     return response.json()
   }
 
-  async getBlockchainProductByQR(qrCodeHash: string): Promise<BlockchainProduct> {
-    const response = await fetch(`${BLOCKCHAIN_BASE_URL}/products/qr/${qrCodeHash}`, {
-      headers: {
-        ...this.getAuthHeaders(),
-      },
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to fetch blockchain product by QR")
-    }
-
-    return response.json()
-  }
-
-  async grantBlockchainRole(
-    roleData: GrantRoleRequest,
-  ): Promise<{ success: boolean; role: string; account: string; message: string }> {
-    const response = await fetch(`${BLOCKCHAIN_BASE_URL}/grant-role`, {
+  async prepareManufacturerTransaction(
+    action: "register" | "suspend" | "revoke",
+    address: string,
+    certHash?: string,
+  ): Promise<ManufacturerTransaction> {
+    const response = await fetch(`${BLOCKCHAIN_BASE_URL}/manufacturers/transaction`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...this.getAuthHeaders(),
       },
-      body: JSON.stringify(roleData),
+      body: JSON.stringify({ action, address, ...(certHash ? { certHash } : {}) }),
     })
 
     if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to grant blockchain role")
-    }
-
-    return response.json()
-  }
-
-  async verifyProductOnBlockchain(
-    productId: number,
-    verificationData: BlockchainVerificationRequest,
-  ): Promise<{
-    success: boolean
-    transaction_hash?: string
-    block_number?: number
-    gas_used?: number
-  }> {
-    const response = await fetch(`${BLOCKCHAIN_BASE_URL}/products/${productId}/verify`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...this.getAuthHeaders(),
-      },
-      body: JSON.stringify(verificationData),
-    })
-
-    if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.detail || "Failed to verify product on blockchain")
+      throw await this.createApiError(response, "Could not prepare manufacturer transaction")
     }
 
     return response.json()

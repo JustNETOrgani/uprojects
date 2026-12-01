@@ -11,6 +11,8 @@ class ProductCategory(str, enum.Enum):
     LUXURY_GOODS = "luxury_goods"
     CLOTHING = "clothing"
     FOOD = "food"
+    MEDICINE = "medicine"
+    AUTOMOTIVE = "automotive"
     OTHER = "other"
 
 
@@ -30,6 +32,7 @@ class Product(Base):
     qr_code_path = Column(String,nullable=True)  # Path to stored QR code image
     ipfs_hash = Column(String, unique=True, index=True, nullable=True)  # IPFS hash for product data
     ipfs_url = Column(String, nullable=True)  # Public IPFS URL
+    ipns_name = Column(String, unique=True, index=True, nullable=True)
     # Legacy Swarm fields (for backward compatibility)
     swarm_hash = Column(String, unique=True, index=True, nullable=True)  # Swarm hash for product data
     swarm_url = Column(String, nullable=True)  # Public Swarm URL

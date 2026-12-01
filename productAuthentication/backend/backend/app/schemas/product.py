@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
 from datetime import datetime
 from app.models.product import ProductCategory
@@ -7,19 +7,15 @@ from app.models.qrcode import QrCode
 
 class ProductBase(BaseModel):
     product_name: str
-    product_description: Optional[str] = None
     manufacturing_date: datetime
     batch_number: str
     category: ProductCategory
 
 
-class ProductCreate(ProductBase):
-    pass
-
-
 class ProductUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     product_name: Optional[str] = None
-    product_description: Optional[str] = None
     manufacturing_date: Optional[datetime] = None
     batch_number: Optional[str] = None
     category: Optional[ProductCategory] = None
@@ -45,6 +41,7 @@ class ProductInDBBase(ProductBase):
     qr_code_path: Optional[str] = None
     ipfs_hash: Optional[str] = None
     ipfs_url: Optional[str] = None
+    ipns_name: Optional[str] = None
     # Legacy Swarm fields (for backward compatibility)
     manufacturer_id: int
     is_active: bool

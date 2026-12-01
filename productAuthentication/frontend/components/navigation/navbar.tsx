@@ -98,7 +98,7 @@ export function Navbar() {
                   <BarChart3 className="w-4 h-4" />
                   Analytics
                 </Link>
-                {user?.role === "ADMIN" && (
+                {["admin", "certifier"].includes(user?.role.toLowerCase() ?? "") && (
                   <Link
                     href="/admin"
                     className="text-muted-foreground hover:text-foreground transition-colors font-medium flex items-center gap-1"
@@ -160,7 +160,7 @@ export function Navbar() {
                       Analytics
                     </Link>
                   </DropdownMenuItem>
-                  {user.role === "MANUFACTURER" && (
+                  {user.role.toLowerCase() === "manufacturer" && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
@@ -171,7 +171,7 @@ export function Navbar() {
                       </DropdownMenuItem>
                     </>
                   )}
-                  {user.role === "ADMIN" && (
+                  {["admin", "certifier"].includes(user.role.toLowerCase()) && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
@@ -198,6 +198,9 @@ export function Navbar() {
               <div className="flex items-center space-x-2">
                 <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground">
                   <Link href="/login">Sign In</Link>
+                </Button>
+                <Button asChild variant="ghost">
+                  <Link href="/admin/sign-in">Certifier Sign In</Link>
                 </Button>
                 <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link href="/register">Sign Up</Link>

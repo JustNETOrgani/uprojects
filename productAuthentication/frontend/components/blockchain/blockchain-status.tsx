@@ -256,9 +256,9 @@ export default function BlockchainStatusComponent() {
                     <h4 className="font-medium">Contract Functions</h4>
                     <ul className="text-sm text-muted-foreground space-y-1">
                       <li>• registerProduct()</li>
-                      <li>• verifyProduct()</li>
-                      <li>• getProduct()</li>
-                      <li>• grantUserRole()</li>
+                      <li>• getProductRecord()</li>
+                      <li>• registerManufacturer()</li>
+                      <li>• suspendManufacturer() / revokeManufacturer()</li>
                     </ul>
                   </div>
                   <div className="space-y-2">

@@ -3,12 +3,14 @@
 import type React from "react"
 import { createContext, useContext, useEffect, useState } from "react"
 import { apiClient, type User, type LoginRequest, type RegisterRequest } from "@/lib/api"
+import { metaMaskService } from "@/lib/metamask"
 
 interface AuthContextType {
   user: User | null
   isLoading: boolean
   isAuthenticated: boolean
   login: (credentials: LoginRequest) => Promise<void>
+  loginWithWallet: () => Promise<User>
   register: (userData: RegisterRequest) => Promise<void>
   logout: () => void
   refreshToken: () => Promise<void>
@@ -56,6 +58,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const loginWithWallet = async () => {
+    try {
+      const account = await metaMaskService.connectWallet()
+      const challenge = await apiClient.getWalletSignInChallenge(account.address)
+      const signature = await metaMaskService.signMessage(
+        account.address,
+        challenge.message,
+      )
+      const response = await apiClient.loginWithWallet(account.address, signature)
+      localStorage.setItem("access_token", response.access_token)
+      const userData = await apiClient.getCurrentUser()
+      setUser(userData)
+      return userData
+    } catch (error) {
+      localStorage.removeItem("access_token")
+      setUser(null)
+      throw error
+    }
+  }
+
   const register = async (userData: RegisterRequest) => {
     setIsLoading(true)
     try {
@@ -90,6 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthenticated,
         login,
+        loginWithWallet,
         register,
         logout,
         refreshToken,

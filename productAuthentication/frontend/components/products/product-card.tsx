@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import type { Product } from "@/lib/api"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -27,6 +28,11 @@ export function ProductCard({
   onGenerateQR,
 }: ProductCardProps) {
   const router = useRouter()
+  const [qrImageError, setQrImageError] = useState(false)
+
+  useEffect(() => {
+    setQrImageError(false)
+  }, [product.qr_code_path])
 
   const getCategoryColor = (category: string) => {
     const colors = {
@@ -118,16 +124,32 @@ export function ProductCard({
               {format(new Date(product.manufacturing_date), "MMM dd, yyyy")}
             </span>
           </div>
+          <div className="flex items-center gap-3 pt-2">
+            {product.qr_code_path && !qrImageError ? (
+              <img
+                src={product.qr_code_path}
+                alt={`QR code for ${product.product_name}`}
+                className="h-20 w-20 rounded border bg-white p-1 object-contain"
+                onError={() => setQrImageError(true)}
+              />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded border bg-muted">
+                <QrCode className="h-8 w-8 text-muted-foreground" />
+              </div>
+            )}
+            <span className="text-xs">
+              {product.qr_code_path && !qrImageError
+                ? "Product QR code"
+                : "QR code unavailable"}
+            </span>
+          </div>
           {product.blockchain_id && (
             <div className="flex items-center gap-1 text-primary">
               <Shield className="h-3 w-3" />
-              <span className="text-xs font-medium">Blockchain Verified</span>
+              <span className="text-xs font-medium">Registered on blockchain</span>
             </div>
           )}
         </div>
-        {product.product_description && (
-          <p className="text-sm text-muted-foreground mt-3 line-clamp-2">{product.product_description}</p>
-        )}
       </CardContent>
 
       <CardFooter className="pt-0">

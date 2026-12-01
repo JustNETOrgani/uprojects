@@ -28,7 +28,8 @@ npx hardhat node
 
 ## Configuration
 
-1. **Environment Variables**: Copy `.env.example` to `.env` and configure:
+1. **Environment Variables**: Configure the API's `backend/.env` and the
+   smart-contract tooling's `smart-contracts/.env`:
    - Database connection
    - Blockchain network settings
    - API keys

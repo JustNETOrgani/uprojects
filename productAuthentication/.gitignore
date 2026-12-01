@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite
+*.sqlite3
+*.db
+backend/backend/monitor_state.json
+backend/backend/static/qr_codes/

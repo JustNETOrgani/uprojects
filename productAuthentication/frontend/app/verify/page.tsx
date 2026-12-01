@@ -4,12 +4,12 @@ import { useState } from "react"
 import { QRVerificationForm } from "@/components/products/qr-verification-form"
 import { VerificationResultDisplay } from "@/components/products/verification-result"
 import { ProtectedRoute } from "@/components/auth/protected-route"
-import type { VerificationResult } from "@/lib/api"
+import type { PipelineVerificationResult } from "@/lib/api"
 import { Card, CardContent } from "@/components/ui/card"
 import { QrCode, Shield, CheckCircle } from "lucide-react"
 
 export default function VerifyPage() {
-  const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null)
+  const [verificationResult, setVerificationResult] = useState<PipelineVerificationResult | null>(null)
 
   return (
     <ProtectedRoute>

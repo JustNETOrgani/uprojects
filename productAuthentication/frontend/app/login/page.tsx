@@ -1,20 +1,35 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { LoginForm } from "@/components/auth/login-form"
 import { useAuth } from "@/contexts/auth-context"
 import { ProfileCard } from "@/components/auth/profile-card"
 
 export default function LoginPage() {
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, user } = useAuth()
   const router = useRouter()
+  const [returnTo] = useState(() => {
+    if (typeof window === "undefined") return "/profile"
+
+    const requestedReturnTo = new URLSearchParams(window.location.search).get("returnTo")
+    return requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//")
+      ? requestedReturnTo
+      : "/profile"
+  })
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.push("/profile")
+      const role = user?.role.toLowerCase()
+      router.push(
+        returnTo === "/profile" && role === "admin"
+          ? "/admin"
+          : returnTo === "/profile" && role === "manufacturer"
+            ? "/products"
+            : returnTo,
+      )
     }
-  }, [isAuthenticated, isLoading, router])
+  }, [isAuthenticated, isLoading, returnTo, router, user])
 
   // Show loading or login form based on auth state
   if (isLoading) {
@@ -27,7 +42,7 @@ export default function LoginPage() {
 
   // Only show login form if user is not authenticated
   if (!isAuthenticated) {
-    return <LoginForm />
+    return <LoginForm redirectTo={returnTo} />
   }
 
   // Return null while redirecting

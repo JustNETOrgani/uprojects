@@ -1,0 +1,722 @@
+{
+  "dataset": {
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "verification_cases": 14000,
+    "registration_cases": 2000,
+    "registration_reverted": 2000,
+    "retailer_record_valid": 1000,
+    "storage_inconclusive": 500
+  },
+  "sensitivity": {
+    "precision": {
+      "min": 0.8695652173913043,
+      "median": 0.9259259259259259,
+      "max": 0.9259259259259259
+    },
+    "recall": {
+      "min": 0.8333333333333334,
+      "median": 0.8333333333333334,
+      "max": 1.0
+    },
+    "f1": {
+      "min": 0.8771929824561403,
+      "median": 0.8771929824561403,
+      "max": 0.9302325581395349
+    },
+    "far": {
+      "min": 0.06153846153846154,
+      "median": 0.06153846153846154,
+      "max": 0.13846153846153847
+    },
+    "frr": {
+      "min": 0.0,
+      "median": 0.16666666666666666,
+      "max": 0.16666666666666666
+    },
+    "roc_auc": {
+      "min": 0.9576923076923076,
+      "median": 0.9576923076923077,
+      "max": 0.9576923076923077
+    }
+  },
+  "classification": {
+    "per_seed": [
+      {
+        "seed": 11,
+        "n": 2500,
+        "tp": 1000,
+        "fp": 80,
+        "fn": 200,
+        "tn": 1220,
+        "inconclusive": 100,
+        "precision": 0.9259259259259259,
+        "recall": 0.8333333333333334,
+        "f1": 0.8771929824561403,
+        "far": 0.06153846153846154,
+        "frr": 0.16666666666666666,
+        "roc_auc": 0.9576923076923076
+      },
+      {
+        "seed": 22,
+        "n": 2500,
+        "tp": 1000,
+        "fp": 80,
+        "fn": 200,
+        "tn": 1220,
+        "inconclusive": 100,
+        "precision": 0.9259259259259259,
+        "recall": 0.8333333333333334,
+        "f1": 0.8771929824561403,
+        "far": 0.06153846153846154,
+        "frr": 0.16666666666666666,
+        "roc_auc": 0.9576923076923076
+      },
+      {
+        "seed": 33,
+        "n": 2500,
+        "tp": 1000,
+        "fp": 80,
+        "fn": 200,
+        "tn": 1220,
+        "inconclusive": 100,
+        "precision": 0.9259259259259259,
+        "recall": 0.8333333333333334,
+        "f1": 0.8771929824561403,
+        "far": 0.06153846153846154,
+        "frr": 0.16666666666666666,
+        "roc_auc": 0.9576923076923076
+      },
+      {
+        "seed": 44,
+        "n": 2500,
+        "tp": 1000,
+        "fp": 80,
+        "fn": 200,
+        "tn": 1220,
+        "inconclusive": 100,
+        "precision": 0.9259259259259259,
+        "recall": 0.8333333333333334,
+        "f1": 0.8771929824561403,
+        "far": 0.06153846153846154,
+        "frr": 0.16666666666666666,
+        "roc_auc": 0.9576923076923076
+      },
+      {
+        "seed": 55,
+        "n": 2500,
+        "tp": 1000,
+        "fp": 80,
+        "fn": 200,
+        "tn": 1220,
+        "inconclusive": 100,
+        "precision": 0.9259259259259259,
+        "recall": 0.8333333333333334,
+        "f1": 0.8771929824561403,
+        "far": 0.06153846153846154,
+        "frr": 0.16666666666666666,
+        "roc_auc": 0.9576923076923076
+      }
+    ]
+  },
+  "ablation": [
+    {
+      "configuration": "baseline",
+      "precision": 0.9259259259259259,
+      "recall": 0.8333333333333334,
+      "f1": 0.8771929824561403,
+      "far": 0.06153846153846154,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9576923076923076
+    },
+    {
+      "configuration": "disable_qr",
+      "precision": 0.8658008658008658,
+      "recall": 0.8333333333333334,
+      "f1": 0.8492569002123143,
+      "far": 0.11923076923076924,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9240384615384615
+    },
+    {
+      "configuration": "disable_ipfs",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205128
+    },
+    {
+      "configuration": "disable_chain",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205128
+    },
+    {
+      "configuration": "disable_consistency",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205128
+    },
+    {
+      "configuration": "disable_signer",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205128
+    },
+    {
+      "configuration": "disable_secret",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205128
+    },
+    {
+      "configuration": "disable_dup",
+      "precision": 0.847457627118644,
+      "recall": 0.8333333333333334,
+      "f1": 0.8403361344537815,
+      "far": 0.13846153846153847,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9128205128205129
+    },
+    {
+      "configuration": "disable_pattern",
+      "precision": 0.9259259259259259,
+      "recall": 0.8333333333333334,
+      "f1": 0.8771929824561403,
+      "far": 0.06153846153846154,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9371794871794872
+    },
+    {
+      "configuration": "disable_date",
+      "precision": 0.9259259259259259,
+      "recall": 0.8333333333333334,
+      "f1": 0.8771929824561403,
+      "far": 0.06153846153846154,
+      "frr": 0.16666666666666666,
+      "roc_auc": 0.9576923076923076
+    },
+    {
+      "configuration": "disable_state",
+      "precision": 0.7692307692307693,
+      "recall": 1.0,
+      "f1": 0.8695652173913043,
+      "far": 0.27692307692307694,
+      "frr": 0.0,
+      "roc_auc": 0.8923076923076922
+    }
+  ],
+  "clone_experiments": [
+    {
+      "scenario": "clone",
+      "parameter": "k=2, distinct geohashes",
+      "metric": "clone_detection_rate",
+      "n": 200,
+      "mean": 0.69,
+      "ci95_low": 0.622826945087378,
+      "ci95_high": 0.75001157266366
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=2, distinct geohashes",
+      "metric": "clone_detection_rate_after_first",
+      "n": 138,
+      "mean": 1.0,
+      "ci95_low": 0.9729162671599869,
+      "ci95_high": 1.0
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=2, distinct geohashes",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 138,
+      "mean": 0.4855072463768116,
+      "ci95_low": 0.40364772101389473,
+      "ci95_high": 0.5681518074742216
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=5, distinct geohashes",
+      "metric": "clone_detection_rate",
+      "n": 500,
+      "mean": 0.824,
+      "ci95_low": 0.788185127237469,
+      "ci95_high": 0.8548741199545055
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=5, distinct geohashes",
+      "metric": "clone_detection_rate_after_first",
+      "n": 412,
+      "mean": 1.0,
+      "ci95_low": 0.9907618670185955,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=5, distinct geohashes",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 412,
+      "mean": 0.808252427184466,
+      "ci95_low": 0.7674595372846195,
+      "ci95_high": 0.843349963255971
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=10, distinct geohashes",
+      "metric": "clone_detection_rate",
+      "n": 1000,
+      "mean": 0.904,
+      "ci95_low": 0.884164485462243,
+      "ci95_high": 0.9207433804799536
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=10, distinct geohashes",
+      "metric": "clone_detection_rate_after_first",
+      "n": 904,
+      "mean": 1.0,
+      "ci95_low": 0.9957684248000972,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "clone",
+      "parameter": "k=10, distinct geohashes",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 904,
+      "mean": 0.9048672566371682,
+      "ci95_low": 0.8839915739927288,
+      "ci95_high": 0.9223164867967305
+    },
+    {
+      "scenario": "legitimate_rescans",
+      "parameter": "m=2, same geohash",
+      "metric": "strict_false_positive_rate",
+      "n": 200,
+      "mean": 0.5,
+      "ci95_low": 0.43135962209034523,
+      "ci95_high": 0.5686403779096547
+    },
+    {
+      "scenario": "legitimate_rescans",
+      "parameter": "m=2, same geohash",
+      "metric": "unexpected_false_positive_rate",
+      "n": 200,
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.018846005918320894
+    },
+    {
+      "scenario": "legitimate_rescans",
+      "parameter": "m=5, same geohash",
+      "metric": "strict_false_positive_rate",
+      "n": 500,
+      "mean": 0.8,
+      "ci95_low": 0.7627101702740526,
+      "ci95_high": 0.8327150586074055
+    },
+    {
+      "scenario": "legitimate_rescans",
+      "parameter": "m=5, same geohash",
+      "metric": "unexpected_false_positive_rate",
+      "n": 500,
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.007624618530903363
+    },
+    {
+      "scenario": "concurrent_scans",
+      "parameter": "k=10, concurrent full-mode scans",
+      "metric": "exactly_one_authentic_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "concurrent_scans",
+      "parameter": "k=50, concurrent full-mode scans",
+      "metric": "exactly_one_authentic_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "label_swap",
+      "parameter": "QR A attached to product B record",
+      "metric": "expected_label_swap_rejection_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=2, all scans report u4pru",
+      "metric": "clone_detection_rate",
+      "n": 200,
+      "mean": 0.69,
+      "ci95_low": 0.622826945087378,
+      "ci95_high": 0.75001157266366
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=2, all scans report u4pru",
+      "metric": "clone_detection_rate_after_first",
+      "n": 138,
+      "mean": 1.0,
+      "ci95_low": 0.9729162671599869,
+      "ci95_high": 1.0
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=2, all scans report u4pru",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 138,
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.027083732840013083
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=5, all scans report u4pru",
+      "metric": "clone_detection_rate",
+      "n": 500,
+      "mean": 0.824,
+      "ci95_low": 0.788185127237469,
+      "ci95_high": 0.8548741199545055
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=5, all scans report u4pru",
+      "metric": "clone_detection_rate_after_first",
+      "n": 412,
+      "mean": 1.0,
+      "ci95_low": 0.9907618670185955,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=5, all scans report u4pru",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 412,
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.009238132981404456
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=10, all scans report u4pru",
+      "metric": "clone_detection_rate",
+      "n": 1000,
+      "mean": 0.904,
+      "ci95_low": 0.884164485462243,
+      "ci95_high": 0.9207433804799536
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=10, all scans report u4pru",
+      "metric": "clone_detection_rate_after_first",
+      "n": 904,
+      "mean": 1.0,
+      "ci95_low": 0.9957684248000972,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "spoofed_location",
+      "parameter": "k=10, all scans report u4pru",
+      "metric": "clone_counterfeit_rate_after_first",
+      "n": 904,
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.004231575199902714
+    },
+    {
+      "scenario": "registration_replay",
+      "parameter": "replay",
+      "metric": "reverted_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "registration_replay",
+      "parameter": "expired",
+      "metric": "reverted_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "registration_replay",
+      "parameter": "wrong_chain",
+      "metric": "reverted_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "registration_replay",
+      "parameter": "wrong_contract",
+      "metric": "reverted_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "qr_only_limitation",
+      "parameter": "clone scanned before genuine",
+      "metric": "clone_first_acceptance_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "qr_only_limitation",
+      "parameter": "clone scanned before genuine",
+      "metric": "genuine_later_flagged_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "retailer_record_only",
+      "parameter": "20 units per repetition",
+      "metric": "record_only_valid_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "retailer_record_only",
+      "parameter": "20 units per repetition",
+      "metric": "record_only_no_log_write_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    },
+    {
+      "scenario": "retailer_record_only",
+      "parameter": "20 units per repetition",
+      "metric": "first_full_authentic_rate",
+      "n": 100,
+      "mean": 1.0,
+      "ci95_low": 0.9630051925239981,
+      "ci95_high": 0.9999999999999999
+    }
+  ],
+  "latency": {
+    "created_at_utc": "2026-11-28T11:25:22.031743+00:00",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.22000-SP0",
+    "api_host": "127.0.0.1",
+    "requests_per_concurrency": 200,
+    "warmup_requests": 5,
+    "concurrency_levels": [
+      1,
+      5,
+      10,
+      25,
+      50
+    ],
+    "latency_target_p95_ms": 3000.0,
+    "levels": [
+      {
+        "concurrency": 1,
+        "requests": 200,
+        "elapsed_seconds": 301.3307272999082,
+        "attempted_request_rps": 0.6637225542582791,
+        "throughput_rps": 0.6637225542582791,
+        "successful_http_response_rps": 0.6637225542582791,
+        "response_status_counts": {
+          "200": 200
+        },
+        "transport_error_counts": {},
+        "complete_pipeline_requests": 187,
+        "complete_pipeline_rate": 0.935,
+        "complete_pipeline_throughput_rps": 0.620580588231491,
+        "result_counts": {
+          "Inconclusive": 13,
+          "Suspicious": 179,
+          "Counterfeit": 8
+        },
+        "reason_counts": {
+          "STORAGE_UNAVAILABLE": 13,
+          "TOO_RECENT": 11,
+          "ALREADY_ACTIVATED": 187,
+          "SCAN_BURST": 184
+        },
+        "missing_stage_samples": 39,
+        "http_p50_ms": 1417.2112500527874,
+        "http_p95_ms": 2078.8021099520847,
+        "http_p99_ms": 2436.4161891001254,
+        "complete_pipeline_p95_ms": 1889.6940200123936
+      },
+      {
+        "concurrency": 5,
+        "requests": 200,
+        "elapsed_seconds": 246.21954190009274,
+        "attempted_request_rps": 0.8122832105712917,
+        "throughput_rps": 0.8041603784655788,
+        "successful_http_response_rps": 0.8041603784655788,
+        "response_status_counts": {
+          "200": 198
+        },
+        "transport_error_counts": {
+          "ReadError": 2
+        },
+        "complete_pipeline_requests": 3,
+        "complete_pipeline_rate": 0.015,
+        "complete_pipeline_throughput_rps": 0.012184248158569375,
+        "result_counts": {
+          "Inconclusive": 195,
+          "Suspicious": 3
+        },
+        "reason_counts": {
+          "STORAGE_UNAVAILABLE": 195,
+          "SCAN_BURST": 3,
+          "ALREADY_ACTIVATED": 3
+        },
+        "missing_stage_samples": 585,
+        "http_p50_ms": 5736.850599874742,
+        "http_p95_ms": 8333.230334857944,
+        "http_p99_ms": 10412.887951876035,
+        "complete_pipeline_p95_ms": 10790.92718991451
+      },
+      {
+        "concurrency": 10,
+        "requests": 200,
+        "elapsed_seconds": 216.01596980006434,
+        "attempted_request_rps": 0.9258574733391791,
+        "throughput_rps": 0.8147545765384776,
+        "successful_http_response_rps": 0.8147545765384776,
+        "response_status_counts": {
+          "200": 176
+        },
+        "transport_error_counts": {
+          "ReadError": 24
+        },
+        "complete_pipeline_requests": 7,
+        "complete_pipeline_rate": 0.035,
+        "complete_pipeline_throughput_rps": 0.03240501156687127,
+        "result_counts": {
+          "Inconclusive": 169,
+          "Suspicious": 7
+        },
+        "reason_counts": {
+          "STORAGE_UNAVAILABLE": 169,
+          "SCAN_BURST": 7,
+          "ALREADY_ACTIVATED": 7
+        },
+        "missing_stage_samples": 507,
+        "http_p50_ms": 9616.457849973813,
+        "http_p95_ms": 17563.475565030243,
+        "http_p99_ms": 21817.582889075853,
+        "complete_pipeline_p95_ms": 19232.33752003871
+      },
+      {
+        "concurrency": 25,
+        "requests": 200,
+        "elapsed_seconds": 229.2275742997881,
+        "attempted_request_rps": 0.8724953819841773,
+        "throughput_rps": 0.8201456590651266,
+        "successful_http_response_rps": 0.8201456590651266,
+        "response_status_counts": {
+          "200": 188
+        },
+        "transport_error_counts": {
+          "ReadError": 12
+        },
+        "complete_pipeline_requests": 4,
+        "complete_pipeline_rate": 0.02,
+        "complete_pipeline_throughput_rps": 0.017449907639683546,
+        "result_counts": {
+          "Inconclusive": 184,
+          "Suspicious": 4
+        },
+        "reason_counts": {
+          "STORAGE_UNAVAILABLE": 184,
+          "SCAN_BURST": 4,
+          "ALREADY_ACTIVATED": 4
+        },
+        "missing_stage_samples": 552,
+        "http_p50_ms": 26497.93200008571,
+        "http_p95_ms": 45651.20229000459,
+        "http_p99_ms": 54195.37525105285,
+        "complete_pipeline_p95_ms": 39856.2286700937
+      },
+      {
+        "concurrency": 50,
+        "requests": 200,
+        "elapsed_seconds": 240.28813929995522,
+        "attempted_request_rps": 0.8323340493736857,
+        "throughput_rps": 0.7699089956706593,
+        "successful_http_response_rps": 0.7699089956706593,
+        "response_status_counts": {
+          "200": 185
+        },
+        "transport_error_counts": {
+          "ReadError": 11,
+          "ReadTimeout": 4
+        },
+        "complete_pipeline_requests": 2,
+        "complete_pipeline_rate": 0.01,
+        "complete_pipeline_throughput_rps": 0.008323340493736857,
+        "result_counts": {
+          "Inconclusive": 183,
+          "Suspicious": 2
+        },
+        "reason_counts": {
+          "STORAGE_UNAVAILABLE": 183,
+          "SCAN_BURST": 2,
+          "ALREADY_ACTIVATED": 2
+        },
+        "missing_stage_samples": 549,
+        "http_p50_ms": 47527.070999960415,
+        "http_p95_ms": 121830.71780994073,
+        "http_p99_ms": 159999.90791010665,
+        "complete_pipeline_p95_ms": 75517.84519503126
+      }
+    ],
+    "ethereum_mainnet_reference": {
+      "block_gas_limit": 60000000,
+      "block_time_seconds": 12,
+      "gas_cost_source": "Current project gas figures supplied for this evaluation",
+      "manufacturer_registration_gas_per_tx": 162911,
+      "manufacturer_registration_rtc_transactions_per_block": 368.29925542167194,
+      "manufacturer_registration_rtc_transactions_per_second": 30.691604618472663,
+      "product_registration_gas_per_tx": 421503,
+      "product_registration_rtc_transactions_per_block": 142.34774129721495,
+      "product_registration_rtc_transactions_per_second": 11.862311774767912,
+      "verification_uses_mined_transaction": false
+    }
+  }
+}

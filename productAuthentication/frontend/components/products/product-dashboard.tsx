@@ -78,12 +78,21 @@ export function ProductDashboard() {
   const handleGenerateQR = async (product: Product) => {
     try {
       const result = await apiClient.generateQRCode(product.id)
+      setProducts((currentProducts) =>
+        currentProducts.map((currentProduct) =>
+          currentProduct.id === product.id
+            ? {
+                ...currentProduct,
+                qr_code_path: result.qr_code_url,
+                qr_code_hash: result.qr_hash,
+              }
+            : currentProduct,
+        ),
+      )
       toast({
         title: "Success",
         description: "QR code generated successfully",
       })
-      // You could open the QR code in a modal or download it
-      console.log("QR Code generated:", result)
     } catch (error) {
       toast({
         title: "Error",
@@ -96,7 +105,7 @@ export function ProductDashboard() {
   const stats = {
     total: products.length,
     active: products.filter((p) => p.is_active).length,
-    blockchainVerified: products.filter((p) => p.blockchain_id).length,
+    blockchainRegistered: products.filter((p) => p.blockchain_id).length,
     categories: [...new Set(products.map((p) => p.category))].length,
   }
 
@@ -153,11 +162,11 @@ export function ProductDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Blockchain Verified</CardTitle>
+            <CardTitle className="text-sm font-medium">Registered on blockchain</CardTitle>
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-accent">{stats.blockchainVerified}</div>
+            <div className="text-2xl font-bold text-accent">{stats.blockchainRegistered}</div>
           </CardContent>
         </Card>
 

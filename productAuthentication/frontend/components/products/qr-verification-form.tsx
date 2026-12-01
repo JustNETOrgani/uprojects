@@ -4,7 +4,9 @@ import { useState, useRef, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { apiClient, type VerificationResult } from "@/lib/api"
+import { apiClient, type PipelineVerificationResult } from "@/lib/api"
+import { getDeviceCoordinates } from "@/lib/geolocation"
+import { persistScanReceipt } from "@/lib/receipts"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -17,19 +19,20 @@ import { toast } from "@/hooks/use-toast"
 import QrScanner from 'qr-scanner'
 
 const verificationFormSchema = z.object({
-  qr_data: z.string().min(1, "QR code data is required"),
-  location: z.string().max(100, "Location must be less than 100 characters").optional(),
+  qr_id: z.string().min(1, "Identifier code is required"),
+  qr_secret: z.string().optional(),
   notes: z.string().max(500, "Notes must be less than 500 characters").optional(),
 })
 
 type VerificationFormValues = z.infer<typeof verificationFormSchema>
 
 interface QRVerificationFormProps {
-  onVerificationResult: (result: VerificationResult | null) => void
+  onVerificationResult: (result: PipelineVerificationResult | null) => void
 }
 
 export function QRVerificationForm({ onVerificationResult }: QRVerificationFormProps) {
   const [isVerifying, setIsVerifying] = useState(false)
+  const [mode, setMode] = useState<"full" | "record-only">("full")
   const [isProcessingImage, setIsProcessingImage] = useState(false)
   const [uploadedImage, setUploadedImage] = useState<string | null>(null)
   const [isScanning, setIsScanning] = useState(false)
@@ -43,8 +46,8 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
   const form = useForm<VerificationFormValues>({
     resolver: zodResolver(verificationFormSchema),
     defaultValues: {
-      qr_data: "",
-      location: "",
+      qr_id: "",
+      qr_secret: "",
       notes: "",
     },
   })
@@ -92,23 +95,49 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
     initializeCameras()
   }, [])
 
+  const applyScannedCode = (data: string) => {
+    const text = data.trim()
+    if (text.startsWith("PS1:")) {
+      form.setValue("qr_secret", text)
+    } else {
+      form.setValue("qr_id", text)
+    }
+  }
+
   const onSubmit = async (values: VerificationFormValues) => {
     try {
+      if (mode === "full" && !values.qr_secret?.trim()) {
+        form.setError("qr_secret", { message: "The secret code is required for a full check" })
+        return
+      }
       setIsVerifying(true)
       onVerificationResult(null) 
 
+      const recordOnly = mode === "record-only"
+      const location = recordOnly ? {} : await getDeviceCoordinates()
       const result = await apiClient.verifyProduct({
-        qr_data: values.qr_data,
-        location: values.location || "Unknown",
-        notes: values.notes || "",
+        qr_id: values.qr_id.trim(),
+        qr_secret: recordOnly ? undefined : values.qr_secret?.trim(),
+        verifier: "anonymous",
+        mode,
+        ...location,
       })
 
       onVerificationResult(result)
+      if (result.receipt && !persistScanReceipt(result.receipt)) {
+        toast({
+          title: "Receipt could not be saved",
+          description: "Export the signed receipt now to keep a local copy.",
+          variant: "destructive",
+        })
+      }
 
       toast({
-        title: "Verification Complete",
-        description: result.verification.is_authentic ? "Product verified as authentic" : "Product verification failed",
-        variant: result.verification.is_authentic ? "default" : "destructive",
+        title: result.result === "Inconclusive" ? "Verification unavailable" : "Verification Complete",
+        description: result.score === null
+          ? "Could not verify right now, please try again."
+          : `Risk index: ${Math.round(result.score * 100)}%.`,
+        variant: result.result === "Authentic" || result.result === "RecordValid" ? "default" : "destructive",
       })
     } catch (error) {
       toast({
@@ -136,7 +165,7 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
       })
 
       if (result && result.data) {
-        form.setValue('qr_data', result.data)
+        applyScannedCode(result.data)
         toast({
           title: "QR Code Detected",
           description: "QR code data has been extracted from the image",
@@ -235,7 +264,7 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
       qrScannerRef.current = new QrScanner(
         videoRef.current,
         (result) => {
-          form.setValue('qr_data', result.data)
+          applyScannedCode(result.data)
           stopCameraScanning()
           toast({
             title: "QR Code Scanned",
@@ -356,26 +385,56 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant={mode === "full" ? "default" : "outline"} onClick={() => setMode("full")}>
+                Consumer (full check)
+              </Button>
+              <Button type="button" variant={mode === "record-only" ? "default" : "outline"} onClick={() => setMode("record-only")}>
+                Retailer (record check)
+              </Button>
+            </div>
+            {mode === "record-only" && (
+              <p className="text-sm text-muted-foreground">
+                Retailer check uses only the visible identifier code (PA1:&lt;id&gt;). It confirms the on-chain record,
+                never activates the product, is not logged and gives no receipt. A copied identifier code also passes
+                this check, so it can never return Authentic.
+              </p>
+            )}
             {/* QR Code Data Input */}
             <FormField
               control={form.control}
-              name="qr_data"
+              name="qr_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>QR Code Data *</FormLabel>
+                  <FormLabel>Identifier code *</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="QR code data will appear here after scanning or upload" 
-                      {...field} 
-                    />
+                    <Input placeholder="PA1:<id> (the visible code on the label)" {...field} />
                   </FormControl>
                   <FormDescription>
-                    The QR code data will be automatically filled when you scan or upload an image
+                    Scanned or uploaded codes starting with PA1 fill this field automatically
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            {mode === "full" && (
+              <FormField
+                control={form.control}
+                name="qr_secret"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Secret code *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="PS1:<hex> (under the scratch-off layer)" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Codes starting with PS1 fill this field automatically. Scratch off only when buying.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             {/* QR Code Input Methods */}
             <div className="space-y-4">
@@ -503,24 +562,12 @@ export function QRVerificationForm({ onVerificationResult }: QRVerificationFormP
               )}
             </div>
 
-            {/* Location */}
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Verification Location</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="e.g., Store Name, City" className="pl-10" {...field} />
-                    </div>
-                  </FormControl>
-                  <FormDescription>Where are you verifying this product? (Optional)</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {mode === "full" && (
+              <div className="flex items-start gap-2 rounded-md border p-3 text-sm text-muted-foreground">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>Your device location will be attached automatically when you verify. Your browser may ask for location permission.</p>
+              </div>
+            )}
 
             {/* Notes */}
             <FormField

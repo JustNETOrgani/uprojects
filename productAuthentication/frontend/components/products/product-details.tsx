@@ -72,7 +72,11 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
         description: "QR code generated successfully",
       })
       // Update product with new QR code path
-      setProduct({ ...product, qr_code_path: result.qr_code_path })
+      setProduct({
+        ...product,
+        qr_code_path: result.qr_code_url,
+        qr_code_hash: result.qr_hash,
+      })
       setQrImageError(false) // Reset error state on new generation
     } catch (error) {
       toast({
@@ -205,14 +209,14 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
               {product.blockchain_id && (
                 <Badge variant="secondary" className="bg-accent text-accent-foreground">
                   <Shield className="h-3 w-3 mr-1" />
-                  Blockchain Verified
+                  Registered on blockchain
                 </Badge>
               )}
             </div>
           </div>
         </div>
 
-        {isOwner && (
+        {isOwner && product.blockchain_id == null && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
@@ -251,6 +255,12 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
         )}
       </div>
 
+      {isOwner && product.blockchain_id != null && (
+        <p className="text-sm text-muted-foreground">
+          This product is registered on-chain. Its signed metadata and PA1 QR code are read-only.
+        </p>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
@@ -282,15 +292,6 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
                 </div>
               </div>
 
-              {product.product_description && (
-                <>
-                  <Separator />
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">Description</label>
-                    <p className="text-foreground mt-1">{product.product_description}</p>
-                  </div>
-                </>
-              )}
             </CardContent>
           </Card>
 
@@ -316,6 +317,32 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Blockchain ID</label>
                     <p className="text-foreground font-mono">{product.blockchain_id}</p>
+                  </div>
+                )}
+                {product.ipfs_hash && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Current IPFS CID</label>
+                    <a
+                      className="block break-all font-mono text-sm text-primary underline"
+                      href={product.ipfs_url || `https://ipfs.io/ipfs/${product.ipfs_hash}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {product.ipfs_hash}
+                    </a>
+                  </div>
+                )}
+                {product.ipns_name && (
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Stable IPNS Name</label>
+                    <a
+                      className="block break-all font-mono text-sm text-primary underline"
+                      href={`https://ipfs.io/ipns/${encodeURIComponent(product.ipns_name)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {product.ipns_name}
+                    </a>
                   </div>
                 )}
                 <div>
@@ -365,7 +392,7 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
                     <Download className="h-4 w-4 mr-2" />
                     Download QR Code
                   </Button>
-                  {isOwner && (
+                  {isOwner && product.blockchain_id == null && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -400,7 +427,7 @@ export function ProductDetails({ productId }: ProductDetailsProps) {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Blockchain</span>
                 <Badge variant={product.blockchain_id ? "default" : "secondary"}>
-                  {product.blockchain_id ? "Verified" : "Not Verified"}
+                  {product.blockchain_id ? "Registered" : "Not registered"}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">

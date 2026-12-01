@@ -1,0 +1,947 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-11-29T02:38:05.542382+00:00",
+    "api_host": "127.0.0.1",
+    "verification_endpoint": "/api/v1/verify",
+    "note": "Repeated full scans of one product; verdicts can become Suspicious or Counterfeit."
+  },
+  "verification_latency": {
+    "samples": 10,
+    "average": 1.587611799989827,
+    "min": 1.300784599967301,
+    "max": 1.9793662000447512,
+    "median": 1.5719259500037879,
+    "total_requests": 10,
+    "http_2xx": 10,
+    "complete_pipeline_requests": 10,
+    "http_status_counts": {
+      "200": 10
+    },
+    "transport_error_counts": {},
+    "result_counts": {
+      "Authentic": 1,
+      "Suspicious": 4,
+      "Counterfeit": 5
+    },
+    "reason_counts": {
+      "TOO_RECENT": 10,
+      "ALREADY_ACTIVATED": 9,
+      "SCAN_BURST": 5
+    },
+    "raw_requests": [
+      {
+        "elapsed_seconds": 1.9793662000447512,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Authentic",
+        "reasons": [
+          "TOO_RECENT"
+        ],
+        "qr_decode_seconds": 2.1000000000000002e-05
+      },
+      {
+        "elapsed_seconds": 1.6205199998803437,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Suspicious",
+        "reasons": [
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 2.2e-05
+      },
+      {
+        "elapsed_seconds": 1.4329369999468327,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Suspicious",
+        "reasons": [
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 1.3857336998917162,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Suspicious",
+        "reasons": [
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 2.4e-05
+      },
+      {
+        "elapsed_seconds": 1.8792612999677658,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Suspicious",
+        "reasons": [
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.7e-05
+      },
+      {
+        "elapsed_seconds": 1.57897559995763,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Counterfeit",
+        "reasons": [
+          "SCAN_BURST",
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 1.4836379000917077,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Counterfeit",
+        "reasons": [
+          "SCAN_BURST",
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.2e-05
+      },
+      {
+        "elapsed_seconds": 1.5648763000499457,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Counterfeit",
+        "reasons": [
+          "SCAN_BURST",
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 1.300784599967301,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Counterfeit",
+        "reasons": [
+          "SCAN_BURST",
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.3e-05
+      },
+      {
+        "elapsed_seconds": 1.6500254001002759,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Counterfeit",
+        "reasons": [
+          "SCAN_BURST",
+          "TOO_RECENT",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.4999999999999999e-05
+      }
+    ],
+    "http_2xx_timing": {
+      "samples": 10,
+      "average": 1.587611799989827,
+      "min": 1.300784599967301,
+      "max": 1.9793662000447512,
+      "median": 1.5719259500037879
+    }
+  },
+  "qr_processing": {
+    "samples": 10,
+    "average": 1.5399999999999998e-05,
+    "min": 1.2e-05,
+    "max": 2e-05,
+    "median": 1.5499999999999997e-05,
+    "total_requests": 10,
+    "request_outcomes": {
+      "samples": 10,
+      "average": 1.5035617200192064,
+      "min": 1.3203990999609232,
+      "max": 1.7438835001084954,
+      "median": 1.4484940000111237,
+      "total_requests": 10,
+      "http_2xx": 10,
+      "complete_pipeline_requests": 10,
+      "http_status_counts": {
+        "200": 10
+      },
+      "transport_error_counts": {},
+      "result_counts": {
+        "Counterfeit": 10
+      },
+      "reason_counts": {
+        "SCAN_BURST": 10,
+        "TOO_RECENT": 10,
+        "ALREADY_ACTIVATED": 10
+      },
+      "raw_requests": [
+        {
+          "elapsed_seconds": 1.7282745998818427,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.3977686001453549,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4999999999999999e-05
+        },
+        {
+          "elapsed_seconds": 1.586911799851805,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.4458616999909282,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.7e-05
+        },
+        {
+          "elapsed_seconds": 1.4056203002110124,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.4511263000313193,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.428204600000754,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.3203990999609232,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.5275667000096291,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.2e-05
+        },
+        {
+          "elapsed_seconds": 1.7438835001084954,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 2e-05
+        }
+      ],
+      "http_2xx_timing": {
+        "samples": 10,
+        "average": 1.5035617200192064,
+        "min": 1.3203990999609232,
+        "max": 1.7438835001084954,
+        "median": 1.4484940000111237
+      }
+    },
+    "raw_decode_seconds": [
+      1.4e-05,
+      1.4999999999999999e-05,
+      1.6e-05,
+      1.7e-05,
+      1.6e-05,
+      1.4e-05,
+      1.4e-05,
+      1.6e-05,
+      1.2e-05,
+      2e-05
+    ],
+    "complete_request_timing": {
+      "samples": 10,
+      "average": 1.5035617200192064,
+      "min": 1.3203990999609232,
+      "max": 1.7438835001084954,
+      "median": 1.4484940000111237,
+      "http_2xx_timing": {
+        "samples": 10,
+        "average": 1.5035617200192064,
+        "min": 1.3203990999609232,
+        "max": 1.7438835001084954,
+        "median": 1.4484940000111237
+      },
+      "total_requests": 10,
+      "http_2xx": 10,
+      "complete_pipeline_requests": 10,
+      "http_status_counts": {
+        "200": 10
+      },
+      "transport_error_counts": {},
+      "result_counts": {
+        "Counterfeit": 10
+      },
+      "reason_counts": {
+        "SCAN_BURST": 10,
+        "TOO_RECENT": 10,
+        "ALREADY_ACTIVATED": 10
+      },
+      "raw_requests": [
+        {
+          "elapsed_seconds": 1.7282745998818427,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.3977686001453549,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4999999999999999e-05
+        },
+        {
+          "elapsed_seconds": 1.586911799851805,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.4458616999909282,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.7e-05
+        },
+        {
+          "elapsed_seconds": 1.4056203002110124,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.4511263000313193,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.428204600000754,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.3203990999609232,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.5275667000096291,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.2e-05
+        },
+        {
+          "elapsed_seconds": 1.7438835001084954,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 2e-05
+        }
+      ]
+    }
+  },
+  "api_endpoints": {
+    "GET /api/v1/products/": {
+      "samples": 5,
+      "average": 0.0311362000182271,
+      "min": 0.01006760005839169,
+      "max": 0.10550299985334277,
+      "median": 0.011797100072726607,
+      "total_requests": 5,
+      "http_2xx": 5,
+      "complete_pipeline_requests": 0,
+      "http_status_counts": {
+        "200": 5
+      },
+      "transport_error_counts": {},
+      "result_counts": {},
+      "reason_counts": {},
+      "raw_requests": [
+        {
+          "elapsed_seconds": 0.10550299985334277,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.01006760005839169,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.011797100072726607,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.016897100023925304,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.011416200082749128,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        }
+      ],
+      "http_2xx_timing": {
+        "samples": 5,
+        "average": 0.0311362000182271,
+        "min": 0.01006760005839169,
+        "max": 0.10550299985334277,
+        "median": 0.011797100072726607
+      }
+    },
+    "GET /api/v1/analytics/overview": {
+      "samples": 5,
+      "average": 0.0399889400228858,
+      "min": 0.021407400025054812,
+      "max": 0.08818580000661314,
+      "median": 0.022706399904564023,
+      "total_requests": 5,
+      "http_2xx": 5,
+      "complete_pipeline_requests": 0,
+      "http_status_counts": {
+        "200": 5
+      },
+      "transport_error_counts": {},
+      "result_counts": {},
+      "reason_counts": {},
+      "raw_requests": [
+        {
+          "elapsed_seconds": 0.08818580000661314,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.02168320002965629,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.021407400025054812,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.045961900148540735,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        },
+        {
+          "elapsed_seconds": 0.022706399904564023,
+          "status": 200,
+          "error": null,
+          "complete": false,
+          "result": null,
+          "reasons": [],
+          "qr_decode_seconds": null
+        }
+      ],
+      "http_2xx_timing": {
+        "samples": 5,
+        "average": 0.0399889400228858,
+        "min": 0.021407400025054812,
+        "max": 0.08818580000661314,
+        "median": 0.022706399904564023
+      }
+    },
+    "POST /api/v1/verify": {
+      "samples": 5,
+      "average": 1.5443833999801426,
+      "min": 1.2504457000177354,
+      "max": 1.6854967998806387,
+      "median": 1.6004021000117064,
+      "total_requests": 5,
+      "http_2xx": 5,
+      "complete_pipeline_requests": 5,
+      "http_status_counts": {
+        "200": 5
+      },
+      "transport_error_counts": {},
+      "result_counts": {
+        "Counterfeit": 5
+      },
+      "reason_counts": {
+        "SCAN_BURST": 5,
+        "TOO_RECENT": 5,
+        "ALREADY_ACTIVATED": 5
+      },
+      "raw_requests": [
+        {
+          "elapsed_seconds": 1.6004021000117064,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.6e-05
+        },
+        {
+          "elapsed_seconds": 1.2504457000177354,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4999999999999999e-05
+        },
+        {
+          "elapsed_seconds": 1.5401709000580013,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4999999999999999e-05
+        },
+        {
+          "elapsed_seconds": 1.6454014999326319,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.4e-05
+        },
+        {
+          "elapsed_seconds": 1.6854967998806387,
+          "status": 200,
+          "error": null,
+          "complete": true,
+          "result": "Counterfeit",
+          "reasons": [
+            "SCAN_BURST",
+            "TOO_RECENT",
+            "ALREADY_ACTIVATED"
+          ],
+          "qr_decode_seconds": 1.7999999999999997e-05
+        }
+      ],
+      "http_2xx_timing": {
+        "samples": 5,
+        "average": 1.5443833999801426,
+        "min": 1.2504457000177354,
+        "max": 1.6854967998806387,
+        "median": 1.6004021000117064
+      }
+    }
+  },
+  "concurrent_load": {
+    "samples": 1,
+    "average": 2.8661655001342297,
+    "min": 2.8661655001342297,
+    "max": 2.8661655001342297,
+    "median": 2.8661655001342297,
+    "total_requests": 15,
+    "http_2xx": 15,
+    "complete_pipeline_requests": 1,
+    "http_status_counts": {
+      "200": 15
+    },
+    "transport_error_counts": {},
+    "result_counts": {
+      "Inconclusive": 14,
+      "Suspicious": 1
+    },
+    "reason_counts": {
+      "STORAGE_UNAVAILABLE": 14,
+      "SCAN_BURST": 1,
+      "ALREADY_ACTIVATED": 1
+    },
+    "raw_requests": [
+      {
+        "elapsed_seconds": 7.702430699951947,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.3e-05
+      },
+      {
+        "elapsed_seconds": 6.128898600116372,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.7999999999999997e-05
+      },
+      {
+        "elapsed_seconds": 5.5996886000502855,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.6e-05
+      },
+      {
+        "elapsed_seconds": 7.712311299983412,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.9e-05
+      },
+      {
+        "elapsed_seconds": 6.124034899985418,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 7.0079945998732,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.2e-05
+      },
+      {
+        "elapsed_seconds": 7.717373399995267,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.4999999999999999e-05
+      },
+      {
+        "elapsed_seconds": 7.523901299806312,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.6e-05
+      },
+      {
+        "elapsed_seconds": 6.936003499897197,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 9.280808699782938,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      },
+      {
+        "elapsed_seconds": 10.120216600131243,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.3e-05
+      },
+      {
+        "elapsed_seconds": 2.777248000027612,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 4.7e-05
+      },
+      {
+        "elapsed_seconds": 13.824835099978372,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 1.7e-05
+      },
+      {
+        "elapsed_seconds": 5.601475100032985,
+        "status": 200,
+        "error": null,
+        "complete": false,
+        "result": "Inconclusive",
+        "reasons": [
+          "STORAGE_UNAVAILABLE"
+        ],
+        "qr_decode_seconds": 2.3e-05
+      },
+      {
+        "elapsed_seconds": 2.8661655001342297,
+        "status": 200,
+        "error": null,
+        "complete": true,
+        "result": "Suspicious",
+        "reasons": [
+          "SCAN_BURST",
+          "ALREADY_ACTIVATED"
+        ],
+        "qr_decode_seconds": 1.4e-05
+      }
+    ],
+    "concurrent_users": 5,
+    "requests_per_user": 3,
+    "wall_seconds": 22.295590500114486,
+    "complete_pipeline_per_second": 0.04485191814026478,
+    "http_2xx_timing": {
+      "samples": 15,
+      "average": 7.128225726649786,
+      "min": 2.777248000027612,
+      "max": 13.824835099978372,
+      "median": 7.0079945998732
+    }
+  }
+}

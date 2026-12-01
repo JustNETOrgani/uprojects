@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute redirectTo="/admin/sign-in">
       <div className="container mx-auto py-8">
         <AdminDashboard />
       </div>

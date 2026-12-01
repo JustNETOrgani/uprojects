@@ -7,7 +7,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.user import UserInDB
 
 # Password hashing
@@ -71,7 +71,8 @@ def get_current_user(
 
     try:
         token = credentials.credentials
-        email = verify_token(token)
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        email = payload.get("sub")
         if email is None:
             raise credentials_exception
     except JWTError:
@@ -80,6 +81,34 @@ def get_current_user(
     user = db.query(User).filter(User.email == email).first()
     if user is None:
         raise credentials_exception
+
+    if user.role in (UserRole.ADMIN, UserRole.CERTIFIER, UserRole.MANUFACTURER):
+        wallet = payload.get("wallet")
+        if not wallet or not user.wallet_address or wallet.lower() != user.wallet_address.lower():
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Sign in with the authorized wallet to continue",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        from app.chain_client import ChainClient
+
+        try:
+            chain = ChainClient.connect()
+            if (
+                payload.get("chain_id") != chain.chain_id
+                or str(payload.get("contract", "")).lower()
+                != chain.contract_address.lower()
+                or chain.wallet_role(wallet) != user.role.value
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Wallet is no longer authorized on the current contract",
+                )
+        except (ConnectionError, OSError, RuntimeError, ValueError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Could not verify wallet permissions on the blockchain",
+            ) from exc
 
     return user
 

@@ -109,6 +109,11 @@ async def update_user(
 
     # Update user fields
     update_data = user_in.dict(exclude_unset=True)
+    if any(field in update_data for field in ("role", "wallet_address", "is_active")):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role, wallet, and account status cannot be changed through profile updates",
+        )
     for field, value in update_data.items():
         setattr(user, field, value)
 

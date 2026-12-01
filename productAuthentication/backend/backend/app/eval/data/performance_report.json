@@ -1,0 +1,153 @@
+{
+  "source": {
+    "created_at_utc": "2026-11-28T11:25:22.031743+00:00",
+    "baseline_concurrency": 1,
+    "latency_target_p95_seconds": 3.0
+  },
+  "verification_latency": {
+    "concurrency": 1,
+    "total_requests": 200,
+    "http_2xx": 200,
+    "http_status_counts": {
+      "200": 200
+    },
+    "transport_error_counts": {},
+    "complete_pipeline_requests": 187,
+    "storage_unavailable": 13,
+    "average_seconds": null,
+    "min_seconds": null,
+    "max_seconds": null,
+    "median_seconds": 1.4172112500527874,
+    "p95_seconds": 2.078802109952085,
+    "p99_seconds": 2.4364161891001253,
+    "complete_pipeline_p95_seconds": 1.8896940200123935,
+    "http_responses_per_second": 0.6637225542582791,
+    "complete_pipeline_per_second": 0.620580588231491
+  },
+  "qr_processing": {
+    "description": "Instrumented QR decode stage, not total QR request latency",
+    "samples": 200,
+    "average_seconds": null,
+    "min_seconds": null,
+    "max_seconds": null,
+    "median_seconds": 1.55e-05,
+    "p95_seconds": 3.0300000000000066e-05,
+    "p99_seconds": 0.00010106999999999994,
+    "legacy_mean_target_seconds": 0.4
+  },
+  "api_endpoints": {
+    "measured": "POST /api/v1/verify",
+    "other_endpoints": "Not measured in the saved latency evaluation"
+  },
+  "concurrent_load": [
+    {
+      "concurrency": 1,
+      "total_requests": 200,
+      "http_2xx": 200,
+      "http_status_counts": {
+        "200": 200
+      },
+      "transport_error_counts": {},
+      "complete_pipeline_requests": 187,
+      "storage_unavailable": 13,
+      "average_seconds": null,
+      "min_seconds": null,
+      "max_seconds": null,
+      "median_seconds": 1.4172112500527874,
+      "p95_seconds": 2.078802109952085,
+      "p99_seconds": 2.4364161891001253,
+      "complete_pipeline_p95_seconds": 1.8896940200123935,
+      "http_responses_per_second": 0.6637225542582791,
+      "complete_pipeline_per_second": 0.620580588231491
+    },
+    {
+      "concurrency": 5,
+      "total_requests": 200,
+      "http_2xx": 198,
+      "http_status_counts": {
+        "200": 198
+      },
+      "transport_error_counts": {
+        "ReadError": 2
+      },
+      "complete_pipeline_requests": 3,
+      "storage_unavailable": 195,
+      "average_seconds": null,
+      "min_seconds": null,
+      "max_seconds": null,
+      "median_seconds": 5.736850599874742,
+      "p95_seconds": 8.333230334857944,
+      "p99_seconds": 10.412887951876035,
+      "complete_pipeline_p95_seconds": 10.790927189914509,
+      "http_responses_per_second": 0.8041603784655788,
+      "complete_pipeline_per_second": 0.012184248158569375
+    },
+    {
+      "concurrency": 10,
+      "total_requests": 200,
+      "http_2xx": 176,
+      "http_status_counts": {
+        "200": 176
+      },
+      "transport_error_counts": {
+        "ReadError": 24
+      },
+      "complete_pipeline_requests": 7,
+      "storage_unavailable": 169,
+      "average_seconds": null,
+      "min_seconds": null,
+      "max_seconds": null,
+      "median_seconds": 9.616457849973813,
+      "p95_seconds": 17.56347556503024,
+      "p99_seconds": 21.817582889075855,
+      "complete_pipeline_p95_seconds": 19.23233752003871,
+      "http_responses_per_second": 0.8147545765384776,
+      "complete_pipeline_per_second": 0.03240501156687127
+    },
+    {
+      "concurrency": 25,
+      "total_requests": 200,
+      "http_2xx": 188,
+      "http_status_counts": {
+        "200": 188
+      },
+      "transport_error_counts": {
+        "ReadError": 12
+      },
+      "complete_pipeline_requests": 4,
+      "storage_unavailable": 184,
+      "average_seconds": null,
+      "min_seconds": null,
+      "max_seconds": null,
+      "median_seconds": 26.49793200008571,
+      "p95_seconds": 45.65120229000459,
+      "p99_seconds": 54.19537525105285,
+      "complete_pipeline_p95_seconds": 39.8562286700937,
+      "http_responses_per_second": 0.8201456590651266,
+      "complete_pipeline_per_second": 0.017449907639683546
+    },
+    {
+      "concurrency": 50,
+      "total_requests": 200,
+      "http_2xx": 185,
+      "http_status_counts": {
+        "200": 185
+      },
+      "transport_error_counts": {
+        "ReadError": 11,
+        "ReadTimeout": 4
+      },
+      "complete_pipeline_requests": 2,
+      "storage_unavailable": 183,
+      "average_seconds": null,
+      "min_seconds": null,
+      "max_seconds": null,
+      "median_seconds": 47.527070999960415,
+      "p95_seconds": 121.83071780994074,
+      "p99_seconds": 159.99990791010666,
+      "complete_pipeline_p95_seconds": 75.51784519503126,
+      "http_responses_per_second": 0.7699089956706593,
+      "complete_pipeline_per_second": 0.008323340493736857
+    }
+  ]
+}

@@ -15,6 +15,7 @@ export function ProfileCard() {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [refreshMessage, setRefreshMessage] = useState("")
   const [connectedWallet, setConnectedWallet] = useState<string | null>(null)
+  const [walletError, setWalletError] = useState("")
   const router = useRouter()
 
   useEffect(() => {
@@ -53,11 +54,12 @@ export function ProfileCard() {
   }
 
   const handleConnectWallet = async () => {
+    setWalletError("")
     try {
       const account = await metaMaskService.connectWallet()
       setConnectedWallet(account.address)
     } catch (error) {
-      console.error("Failed to connect wallet:", error)
+      setWalletError(error instanceof Error ? error.message : "MetaMask connection failed.")
     }
   }
 
@@ -172,6 +174,11 @@ export function ProfileCard() {
               </div>
             ) : (
               <div className="space-y-4">
+                {walletError && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{walletError}</AlertDescription>
+                  </Alert>
+                )}
                 <p className="text-muted-foreground">No wallet connected</p>
                 <Button onClick={handleConnectWallet} className="bg-accent text-accent-foreground hover:bg-accent/90">
                   Connect MetaMask

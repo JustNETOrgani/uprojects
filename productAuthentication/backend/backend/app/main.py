@@ -2,25 +2,83 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer
 from contextlib import asynccontextmanager
+import asyncio
+import logging
 import uvicorn
 from app.core.config import settings
-from app.core.database import engine, Base
+from app.core.database import (
+    engine,
+    Base,
+    ensure_product_storage_columns,
+    ensure_verification_analysis_columns,
+)
 from app.api.v1.api import api_router
 from app.core.security import get_current_user
 from app.models import user, product, verification
+from fastapi.staticfiles import StaticFiles
 import cloudinary
-from decouple import config
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
+ensure_product_storage_columns(engine)
+ensure_verification_analysis_columns(engine)
+logger = logging.getLogger(__name__)
+
+
+async def publish_scan_log_forever() -> None:
+    from app.chain_client import ChainClient
+    from app.ipfs_client import IPFSClient
+    from app.logpub import LogPublisher
+    from app.receipts import ReceiptSigner
+    from app.scanlog import SQLiteScanLog
+
+    interval = max(1, settings.SCANLOG_PUBLISH_INTERVAL_SECONDS)
+    retry_delay = interval
+    while True:
+        try:
+            if settings.SCANLOG_HASH_SALT and settings.OPERATOR_SIGNING_PRIVATE_KEY:
+                chain = ChainClient.connect()
+                scanlog = SQLiteScanLog(
+                    settings.SCANLOG_DB_PATH,
+                    hash_salt=settings.SCANLOG_HASH_SALT,
+                )
+                signer = ReceiptSigner(
+                    settings.OPERATOR_SIGNING_PRIVATE_KEY,
+                    chain.chain_id,
+                    chain.contract_address,
+                )
+                publisher = LogPublisher(
+                    scanlog=scanlog,
+                    ipfs=IPFSClient(),
+                    signer=signer,
+                    contract_address=chain.contract_address,
+                    ipns_key_name=settings.IPNS_KEY_NAME,
+                    publish_lifetime=settings.IPNS_PUBLISH_LIFETIME,
+                    publish_ttl=settings.IPNS_PUBLISH_TTL,
+                )
+                await publisher.publish_due()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("Scan-log publication failed; will retry")
+            await asyncio.sleep(retry_delay)
+            retry_delay = min(retry_delay * 2, 3600)
+            continue
+        retry_delay = interval
+        await asyncio.sleep(interval)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
     print("Starting Anti-Counterfeit Application...")
+    publisher_task = asyncio.create_task(publish_scan_log_forever())
+    app.state.scanlog_publisher_task = publisher_task
     yield
-    # Shutdown
+    publisher_task.cancel()
+    try:
+        await publisher_task
+    except asyncio.CancelledError:
+        pass
     print("Shutting down Anti-Counterfeit Application...")
 
 
@@ -42,17 +100,29 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-cloudinary.config(
-    cloud_name=config("CLOUDINARY_CLOUD_NAME"),
-    api_key=config("CLOUDINARY_API_KEY"),
-    api_secret=config("CLOUDINARY_API_SECRET"),
-)
+if (
+    settings.CLOUDINARY_CLOUD_NAME
+    and settings.CLOUDINARY_API_KEY
+    and settings.CLOUDINARY_API_SECRET
+):
+    cloudinary.config(
+        cloud_name=settings.CLOUDINARY_CLOUD_NAME,
+        api_key=settings.CLOUDINARY_API_KEY,
+        api_secret=settings.CLOUDINARY_API_SECRET,
+    )
+else:
+    logger.warning("Cloudinary is not configured; QR image uploads are unavailable")
 
 # Security
 security = HTTPBearer()
 
 # Include API routes
 app.include_router(api_router, prefix="/api/v1")
+app.mount(
+    "/static/qr_codes",
+    StaticFiles(directory=settings.QR_CODE_STORAGE_PATH),
+    name="qr_codes",
+)
 
 
 @app.get("/")

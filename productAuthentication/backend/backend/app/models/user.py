@@ -7,6 +7,7 @@ import enum
 
 class UserRole(str, enum.Enum):
     ADMIN = "admin"
+    CERTIFIER = "certifier"
     MANUFACTURER = "manufacturer"
     RETAILER = "retailer"
     DISTRIBUTOR = "distributor"

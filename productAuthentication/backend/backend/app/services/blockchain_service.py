@@ -7,7 +7,13 @@ except ImportError:
 from typing import Optional, Dict, Any
 import json
 import os
-from app.core.config import settings
+from app.core.config import (
+    CONTRACT_ADDRESS_FROM_BACKEND_ENV,
+    CONTRACT_ADDRESS_FROM_HARDHAT_ENV,
+    ENV_FILE,
+    SMART_CONTRACTS_ENV,
+    settings,
+)
 
 
 class BlockchainService:
@@ -23,9 +29,18 @@ class BlockchainService:
             print(f"DEBUG: Initializing blockchain service...")
             print(f"DEBUG: Settings ETHEREUM_NETWORK: {settings.ETHEREUM_NETWORK}")
             print(f"DEBUG: Settings CONTRACT_ADDRESS: {settings.CONTRACT_ADDRESS}")
+            if os.environ.get("CONTRACT_ADDRESS"):
+                contract_address_source = "process environment"
+            elif CONTRACT_ADDRESS_FROM_BACKEND_ENV:
+                contract_address_source = str(ENV_FILE)
+            elif CONTRACT_ADDRESS_FROM_HARDHAT_ENV:
+                contract_address_source = str(SMART_CONTRACTS_ENV)
+            else:
+                contract_address_source = "not configured"
+            print(f"DEBUG: CONTRACT_ADDRESS source: {contract_address_source}")
 
             if settings.ETHEREUM_NETWORK == "localhost":
-                self.w3 = Web3(Web3.HTTPProvider('http://127.0.0.1:8545'))
+                self.w3 = Web3(Web3.HTTPProvider(settings.BLOCKCHAIN_RPC_URL))
                 # self.w3.middleware_onion.inject(geth_poa_middleware, layer=0)
             elif settings.ETHEREUM_NETWORK == "sepolia":
                 if not settings.INFURA_URL:
@@ -34,14 +49,27 @@ class BlockchainService:
             else:
                 raise ValueError(f"Unsupported network: {settings.ETHEREUM_NETWORK}")
 
+            if not settings.CONTRACT_ADDRESS:
+                raise ValueError(
+                    "CONTRACT_ADDRESS is not configured. Set it in backend/backend/.env "
+                    "or the backend process environment and restart the API."
+                )
+
+            if not Web3.is_address(settings.CONTRACT_ADDRESS):
+                raise ValueError(
+                    f"CONTRACT_ADDRESS is not a valid Ethereum address: "
+                    f"{settings.CONTRACT_ADDRESS}"
+                )
+
             self.contract_abi = self._load_contract_abi()
 
-            self.contract_address = settings.CONTRACT_ADDRESS
+            self.contract_address = self.w3.to_checksum_address(
+                settings.CONTRACT_ADDRESS
+            )
             print(f"DEBUG: Contract address from settings: {self.contract_address}")
-            if self.contract_address:
-                self.contract = self.w3.eth.contract(
-                    address=self.contract_address, abi=self.contract_abi
-                )
+            self.contract = self.w3.eth.contract(
+                address=self.contract_address, abi=self.contract_abi
+            )
 
             print(
                 f"Blockchain service initialized for network: {settings.ETHEREUM_NETWORK}"
@@ -164,6 +192,18 @@ class BlockchainService:
                 "anonymous": False,
                 "inputs": [
                     {"indexed": True, "type": "uint256", "name": "productId"},
+                    {"indexed": False, "type": "string", "name": "productName"},
+                    {"indexed": True, "type": "address", "name": "manufacturer"},
+                    {"indexed": False, "type": "string", "name": "qrCodeHash"},
+                    {"indexed": False, "type": "uint256", "name": "timestamp"},
+                ],
+                "name": "ProductRegistered",
+                "type": "event",
+            },
+            {
+                "anonymous": False,
+                "inputs": [
+                    {"indexed": True, "type": "uint256", "name": "productId"},
                     {"indexed": True, "type": "address", "name": "verifier"},
                     {"indexed": False, "type": "bool", "name": "isAuthentic"},
                     {"indexed": False, "type": "string", "name": "location"},
@@ -174,7 +214,7 @@ class BlockchainService:
             },
         ]
 
-    async def register_product(
+    async def build_product_registration_transaction(
         self,
         product_name: str,
         product_description: str,
@@ -183,75 +223,93 @@ class BlockchainService:
         category: str,
         qr_code_hash: str,
         wallet_address: str,
-        private_key: str,
     ) -> Dict[str, Any]:
-        """Registering a product on the blockchain."""
-        try:
-            if not self.contract:
-                raise ValueError("Contract not initialized")
+        """Build unsigned registration transaction data for the manufacturer's wallet."""
+        if not self.contract or not self.w3 or not self.contract_address:
+            raise ValueError("Blockchain contract is not initialized")
 
-            # Preparing transaction
-            print(f"wallet address {wallet_address}")
-            # Convert to checksum address
-            wallet_address = self.w3.to_checksum_address(wallet_address)
-            nonce = self.w3.eth.get_transaction_count(wallet_address)
-          
-            print({'nonce----->': nonce})
-            
-            # Build transaction
-            transaction = self.contract.functions.registerProduct(
+        deployed_code = self.w3.eth.get_code(self.contract_address)
+        if not deployed_code:
+            raise ValueError(
+                f"No contract is deployed at {self.contract_address} on "
+                f"chain {self.w3.eth.chain_id}. Deploy AntiCounterfeit to this "
+                "Hardhat node and update CONTRACT_ADDRESS."
+            )
+
+        sender = self.w3.to_checksum_address(wallet_address)
+        registration_call = self.contract.functions.registerProduct(
+            product_name,
+            product_description,
+            manufacturing_date,
+            batch_number,
+            category,
+            qr_code_hash,
+        )
+        simulated_product_id = registration_call.call({"from": sender})
+        if not simulated_product_id:
+            raise ValueError(
+                "The configured address did not return a product ID for "
+                "registerProduct. Check that it points to the deployed "
+                "AntiCounterfeit contract."
+            )
+        registration_call.estimate_gas({"from": sender})
+        transaction_data = self.contract.encodeABI(
+            fn_name="registerProduct",
+            args=[
                 product_name,
                 product_description,
                 manufacturing_date,
                 batch_number,
                 category,
                 qr_code_hash,
-            ).build_transaction(
-                {
-                    "chainId": self.w3.eth.chain_id,
-                    "gas": 500000,  # Increased gas limit for smart contract
-                    "gasPrice": self.w3.eth.gas_price,
-                    "nonce": nonce,
-                }
+            ],
+        )
+
+        return {
+            "to": self.w3.to_checksum_address(self.contract_address),
+            "data": transaction_data,
+            "chain_id": self.w3.eth.chain_id,
+            "from": sender,
+        }
+
+    async def confirm_product_registration(
+        self,
+        transaction_hash: str,
+        wallet_address: str,
+        product_name: str,
+        qr_code_hash: str,
+    ) -> int:
+        """Verify a manufacturer's mined registration transaction and return its chain ID."""
+        if not self.contract or not self.w3 or not self.contract_address:
+            raise ValueError("Blockchain contract is not initialized")
+
+        sender = self.w3.to_checksum_address(wallet_address)
+        receipt = self.w3.eth.wait_for_transaction_receipt(
+            transaction_hash, timeout=120
+        )
+        if receipt["status"] != 1:
+            raise ValueError("Product registration transaction failed on-chain")
+
+        transaction = self.w3.eth.get_transaction(transaction_hash)
+        if transaction["from"].lower() != sender.lower():
+            raise ValueError("Transaction sender does not match the manufacturer's wallet")
+        if not transaction["to"] or transaction["to"].lower() != self.contract_address.lower():
+            raise ValueError(
+                "Registration transaction targets a different contract address. "
+                "Prepare a new registration transaction."
             )
 
-            # Sign transaction
-            signed_txn = self.w3.eth.account.sign_transaction(transaction, private_key)
+        events = self.contract.events.ProductRegistered().process_receipt(receipt)
+        for event in events:
+            args = event["args"]
+            if (
+                args["manufacturer"].lower() == sender.lower()
+                and args["productName"] == product_name
+                and args["qrCodeHash"] == qr_code_hash
+            ):
+                return int(args["productId"])
 
-            # Send transaction - Fix: Use raw_transaction (snake_case)
-            try:
-                # Use the correct attribute name
-                tx_hash = self.w3.eth.send_raw_transaction(signed_txn.raw_transaction)
-            except AttributeError:
-                # Fallback to camelCase if snake_case doesn't work
-                tx_hash = self.w3.eth.send_raw_transaction(signed_txn.rawTransaction)
-
-            # Wait for transaction receipt
-            tx_receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash)
-
-            # Extract product ID from the ProductRegistered event
-            product_id = None
-            if tx_receipt.logs:
-                for log in tx_receipt.logs:
-                    if log.address == self.contract_address:
-                        # The first topic is the event signature, second topic is the product ID
-                        if len(log.topics) > 1:
-                            product_id = int(log.topics[1].hex(), 16)
-                            break
-
-            return {
-                "success": True,
-                "blockchain_id": product_id,
-                "transaction_hash": tx_hash.hex(),
-                "block_number": tx_receipt.blockNumber,
-                "gas_used": tx_receipt.gasUsed,
-            }
-
-        except Exception as e:
-            print(f"BLOCKCHAIN REGISTRATION ERROR: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            return {"success": False, "error": str(e)}
+        raise ValueError("Transaction does not register this product for this wallet")
 
     async def verify_product(
         self,
@@ -281,7 +339,14 @@ class BlockchainService:
             wallet_address = self.w3.to_checksum_address(wallet_address)
             nonce = self.w3.eth.get_transaction_count(wallet_address)
 
-            # Building transaction with QR code hash for counterfeit detection
+            # The deployed contract accepts product ID, location, and QR hash.
+            verification_call = self.contract.functions.verifyProduct(
+                product_id, location, notes, qr_code_hash
+            )
+            verification_result = verification_call.call(
+                {"from": wallet_address}
+            )
+
             transaction = self.contract.functions.verifyProduct(
                 product_id, location, notes, qr_code_hash
             ).build_transaction(
@@ -304,27 +369,18 @@ class BlockchainService:
 
             # Waiting for transaction receipt
             tx_receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash)
-
-            # Extract verification result from transaction receipt
-            verification_result = True  # Default to True
-            if tx_receipt.logs:
-                for log in tx_receipt.logs:
-                    if log.address == self.contract_address and len(log.topics) > 3:
-                        # Check if this is a ProductVerified event
-                        # The isAuthentic value is in the event data
-                        try:
-                            # Decode the event data to get the isAuthentic value
-                            event_data = self.contract.events.ProductVerified().process_log(log)
-                            if event_data and len(event_data) > 0:
-                                verification_result = event_data[0]['args']['isAuthentic']
-                        except Exception as e:
-                            print(f"Error decoding verification event: {e}")
-                            # If we can't decode, assume success if transaction completed
-                            pass
+            if tx_receipt.status != 1:
+                return {
+                    "success": False,
+                    "error": "Blockchain verification transaction failed on-chain",
+                    "transaction_hash": tx_hash.hex(),
+                    "block_number": tx_receipt.blockNumber,
+                    "gas_used": tx_receipt.gasUsed,
+                }
 
             return {
                 "success": True,
-                "verification_result": verification_result,
+                "verification_result": bool(verification_result),
                 "transaction_hash": tx_hash.hex(),
                 "block_number": tx_receipt.blockNumber,
                 "gas_used": tx_receipt.gasUsed,
